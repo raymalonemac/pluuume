@@ -28,7 +28,7 @@ body.font-andika{--font:'Andika','Lexend','Comic Sans MS',sans-serif}
 body.font-comic{--font:'Comic Sans MS','Comic Neue','Andika',sans-serif}
 canvas#snow{position:fixed;inset:0;z-index:0;pointer-events:none}
 canvas#dust{position:fixed;inset:0;z-index:60;pointer-events:none}
-main{position:relative;z-index:5;min-height:100%;padding:16px 16px 170px;max-width:980px;margin:0 auto}
+main{position:relative;z-index:5;min-height:100%;padding:106px 16px 170px;max-width:980px;margin:0 auto}
 .screen{display:none;flex-direction:column;align-items:center;gap:18px;animation:pop .45s ease}
 .screen.on{display:flex}
 @keyframes pop{from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:none}}
@@ -75,6 +75,23 @@ canvas.board{touch-action:none;border-radius:26px;background:linear-gradient(160
 .sizes button{width:52px;height:52px;border-radius:16px;border:4px solid #e9d5ff;background:#fff;cursor:pointer;display:grid;place-items:center}
 .sizes button.on{border-color:var(--pink)}
 .sizes i{display:block;border-radius:50%}
+.parts{width:min(340px,80vw);height:auto;display:block;filter:drop-shadow(0 6px 6px rgba(76,29,149,.15))}
+.parts .part{cursor:pointer;transition:filter .15s}.parts .part:active{filter:brightness(1.1)}
+.ans.pic{height:auto;padding:10px;min-width:0}.ans.pic .parts{width:min(180px,26vw)}
+#fsBtn{position:fixed;top:12px;right:12px;z-index:65;width:56px;height:56px;border-radius:18px;border:none;background:#fff;color:var(--purple);cursor:pointer;
+  display:grid;place-items:center;box-shadow:0 5px 0 rgba(124,58,237,.45),0 8px 16px rgba(0,0,0,.15)}
+#fsBtn:active{transform:translateY(3px)}
+#fsBtn.hide{display:none}
+#magicBox{position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:64;border:none;background:none;cursor:pointer;width:96px;height:96px;padding:0;
+  filter:drop-shadow(0 6px 10px rgba(76,29,149,.35));animation:mbWiggle 4s ease-in-out infinite}
+#magicBox svg{width:96px;height:88px;display:block;overflow:visible}
+#magicBox #mbLbl{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);background:#fff;color:#be185d;font-weight:800;font-size:13px;border-radius:999px;padding:1px 10px;white-space:nowrap;letter-spacing:.04em;box-shadow:0 2px 0 #f9a8d4}
+@keyframes mbWiggle{0%,82%,100%{transform:translateX(-50%) rotate(0)}86%{transform:translateX(-50%) rotate(-7deg)}90%{transform:translateX(-50%) rotate(6deg)}94%{transform:translateX(-50%) rotate(-3deg)}}
+.mb-lid{transform-origin:100px 40px;transition:transform .5s cubic-bezier(.3,1.7,.5,1)}
+#magicBox.open .mb-lid{transform:translate(6px,-22px) rotate(18deg)}
+.mb-pop{position:fixed;z-index:66;font-size:64px;pointer-events:none;left:50%;top:40px;transform:translate(-50%,0) scale(.3);opacity:0;animation:mbPop 2.6s ease forwards}
+@keyframes mbPop{15%{opacity:1;transform:translate(-50%,70px) scale(1.25)}75%{opacity:1;transform:translate(-50%,80px) scale(1)}100%{opacity:0;transform:translate(-50%,40px) scale(.6)}}
+@media (max-width:600px){#magicBox{width:78px;height:80px}#magicBox svg{width:78px;height:72px}}
 .gcard{position:relative;border:none;font-family:inherit;color:var(--deep);text-align:left;cursor:pointer;
   background:#fff;border-radius:28px;padding:18px 18px 16px 104px;min-height:120px;
   box-shadow:0 7px 0 var(--c,#f472b6),0 12px 24px rgba(76,29,149,.25);transition:transform .15s}
@@ -189,6 +206,7 @@ body.welcome #fairy{width:180px;height:205px}
 .bubble::before{content:'';position:absolute;left:-16px;bottom:22px;border:12px solid transparent;border-right:18px solid #fff;border-left:0}
 .bubble .rep{border:none;background:var(--rose);border-radius:50%;width:40px;height:40px;font-size:1.1em;cursor:pointer;margin-left:8px;vertical-align:middle}
 .bubble:empty{display:none}
+.bubble.fade{opacity:0;pointer-events:none;transition:opacity .6s}
 
 /* ---------- Abby ---------- */
 #abby{position:fixed;z-index:45;width:170px;height:170px;right:4vw;bottom:-200px;cursor:pointer;transition:bottom .6s cubic-bezier(.3,1.6,.5,1);pointer-events:auto}
@@ -252,6 +270,30 @@ footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
 </head>
 <body class="welcome">
 <canvas id="snow"></canvas>
+<button id="magicBox" title="La boîte magique" aria-label="La boîte magique">
+  <svg viewBox="0 0 120 110">
+    <defs>
+      <linearGradient id="mbF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7ac0"/><stop offset="1" stop-color="#c026d3"/></linearGradient>
+      <linearGradient id="mbS" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a21caf"/><stop offset="1" stop-color="#7e22ce"/></linearGradient>
+      <linearGradient id="mbL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3dd"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
+      <linearGradient id="mbG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fde68a"/><stop offset=".5" stop-color="#fbbf24"/><stop offset="1" stop-color="#d97706"/></linearGradient>
+    </defs>
+    <ellipse cx="58" cy="104" rx="46" ry="5" fill="rgba(59,7,100,.25)"/>
+    <path d="M96 44 L108 36 L108 92 L96 102 Z" fill="url(#mbS)"/>
+    <rect x="14" y="44" width="82" height="58" rx="6" fill="url(#mbF)"/>
+    <rect x="49" y="44" width="12" height="58" fill="url(#mbG)"/>
+    <text id="mbNum" x="55" y="86" text-anchor="middle" font-family="Lexend,sans-serif" font-weight="800" font-size="34" fill="#fff" stroke="#831843" stroke-width="4" paint-order="stroke">21</text>
+    <g class="mb-lid">
+      <path d="M100 34 L112 26 L112 36 L100 46 Z" fill="#be185d"/>
+      <rect x="8" y="30" width="94" height="17" rx="5" fill="url(#mbL)"/>
+      <rect x="49" y="30" width="12" height="17" fill="url(#mbG)"/>
+      <path d="M55 30 C40 8 22 16 34 28 C40 32 50 31 55 30 Z M55 30 C70 8 88 16 76 28 C70 32 60 31 55 30 Z" fill="url(#mbG)" stroke="#b45309" stroke-width="1.5"/>
+      <circle cx="55" cy="29" r="5" fill="#fbbf24" stroke="#b45309" stroke-width="1.5"/>
+    </g>
+  </svg>
+  <span id="mbLbl">dodos</span>
+</button>
+<button id="fsBtn" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" style="display:none"/></svg></button>
 <canvas id="dust"></canvas>
 
 <main>
@@ -275,7 +317,6 @@ footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
       <h1 id="hello" style="font-size:1.8em"></h1>
       <button class="iconbtn" id="setBtn" title="Réglages">⚙️</button>
     </div>
-    <div class="countdown" id="countdown"></div>
     <div id="gameList" style="width:100%;display:flex;flex-direction:column;gap:12px"></div>
     <div class="row">
       <button class="btn teal" id="treeBtn">🎄 Mon sapin magique</button>
@@ -478,6 +519,7 @@ const SECTIONS = [['nombres', '🔢 Les nombres'], ['lettres', '🔤 Les lettres
 const GAMES = {
   compte:   { name: 'Compter',      emoji: '🎁', c: '#fda4af', max: 3, sec: 'nombres' },
   calcul:   { name: 'Calculer',     emoji: '➕', c: '#c4b5fd', max: 4, sec: 'nombres' },
+  parts:    { name: 'Les parts',    emoji: '🍰', c: '#fdba74', max: 3, sec: 'nombres' },
   chiffres: { name: 'Chiffres',     emoji: '✍️', c: '#93c5fd', max: 3, sec: 'nombres', qn: 4 },
   ecrire:   { name: 'Lettres',      emoji: '🖍️', c: '#99f6e4', max: 3, sec: 'lettres', qn: 4 },
   lettres:  { name: 'b ou d ?',     emoji: '🔎', c: '#a7f3d0', max: 3, sec: 'lettres' },
@@ -574,6 +616,8 @@ function say(text, opt = {}) {
   b.onclick = e => { e.stopPropagation(); speak(bubbleSpoken); };
   $('#bubble').append(b);
   $('#bubble').style.animation = 'none'; void $('#bubble').offsetWidth; $('#bubble').style.animation = '';
+  $('#bubble').classList.remove('fade'); clearTimeout(say.t);
+  if (innerWidth < 700) say.t = setTimeout(() => $('#bubble').classList.add('fade'), 6000);
   if (opt.mood) mood(opt.mood);
   if (!opt.silent) speak(bubbleSpoken);
 }
@@ -686,6 +730,14 @@ function goFull() {
   if (f && !(document.fullscreenElement || document.webkitFullscreenElement)) { try { const r = f.call(d, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } catch (e) {} }
 }
 $('#goBtn').onclick = () => { goFull(); login($('#nameIn').value); };
+(() => {
+  const d = document.documentElement, can = d.requestFullscreen || d.webkitRequestFullscreen, btn = $('#fsBtn');
+  if (!can) { btn.classList.add('hide'); $('main').style.paddingTop = '16px'; return; }
+  const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  const sync = () => { btn.querySelector('.fs-in').style.display = isFs() ? 'none' : ''; btn.querySelector('.fs-out').style.display = isFs() ? '' : 'none'; btn.title = isFs() ? 'Quitter le plein écran' : 'Plein écran'; };
+  btn.onclick = () => { sfx.tap(); if (isFs()) { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } else goFull(); };
+  document.addEventListener('fullscreenchange', sync); document.addEventListener('webkitfullscreenchange', sync); sync();
+})();
 $('#nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') { goFull(); login($('#nameIn').value); } });
 
 /* ---------------- Menu ---------------- */
@@ -697,7 +749,6 @@ function menu(first) {
   show('sMenu');
   $('#hello').textContent = `Bonjour ${NAME} ! ✨`;
   const d = daysToXmas();
-  $('#countdown').textContent = d > 1 ? `🎅 Encore ${d} dodos avant Noël !` : d === 1 ? `🎅 Noël, c’est demain !` : d === 0 ? `🎄 Joyeux Noël !` : `❄️ Joyeuses fêtes !`;
   const gl = $('#gameList'); gl.innerHTML = '';
   for (const [sec, title] of SECTIONS) {
     const h = document.createElement('h3'); h.className = 'sec'; h.textContent = title; gl.append(h);
@@ -1239,6 +1290,80 @@ ASK.laby = (lv, el) => {
   say(R.i === 0 ? 'Abby a perdu son cadeau ! Glisse ton doigt dans le sillon pour l’aider, {n}.' : 'Encore un labyrinthe ! Aide Abby à trouver son cadeau.');
 };
 
+/* 10. Les parts (fractions : moitié, tiers, quart) */
+const FRAC = { 2: ['la moitié', '½'], 3: ['le tiers', '⅓'], 4: ['le quart', '¼'] };
+function partsSVG(kind, n, colored, big = true) {
+  const id = 'g' + Math.random().toString(36).slice(2, 7); let body = '', parts = [];
+  if (kind === 'gateau') {
+    const cx = 110, cy = 66, r = 84;
+    for (let i = 0; i < n; i++) {
+      const a0 = (-90 + 360 * i / n) * Math.PI / 180, a1 = (-90 + 360 * (i + 1) / n) * Math.PI / 180;
+      const x0 = cx + r * Math.cos(a0), y0 = cy + r * Math.sin(a0) * .62, x1 = cx + r * Math.cos(a1), y1 = cy + r * Math.sin(a1) * .62;
+      parts.push(`M${cx} ${cy} L${x0.toFixed(1)} ${y0.toFixed(1)} A${r} ${r * .62} 0 ${360 / n > 180 ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)} Z`);
+    }
+    body = `<ellipse cx="110" cy="150" rx="98" ry="12" fill="rgba(59,7,100,.15)"/>
+      <path d="M26 66 L26 94 A84 52 0 0 0 194 94 L194 66 Z" fill="url(#${id}s)"/>
+      <path d="M26 82 A84 52 0 0 0 194 82" stroke="#fff" stroke-width="5" fill="none" opacity=".85"/>`;
+  } else {
+    const x = 16, w = 188 / n;
+    for (let i = 0; i < n; i++) parts.push(`M${(x + i * w).toFixed(1)} 44 h${w.toFixed(1)} v86 h-${w.toFixed(1)} Z`);
+    body = `<ellipse cx="110" cy="152" rx="100" ry="10" fill="rgba(59,7,100,.15)"/><path d="M16 130 h188 l-8 12 h-188 Z" fill="#7c2d12"/><path d="M204 44 l-8 12 v86 l8 -12 Z" fill="#7c2d12"/>`;
+  }
+  const isCake = kind === 'gateau';
+  const off = isCake ? `url(#${id}c)` : `url(#${id}k)`, on = `url(#${id}p)`;
+  return `<svg class="parts ${big ? 'big' : ''}" viewBox="0 0 220 165"><defs>
+    <radialGradient id="${id}c" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f5deb3"/></radialGradient>
+    <linearGradient id="${id}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b45309"/><stop offset="1" stop-color="#78350f"/></linearGradient>
+    <radialGradient id="${id}p" cx="40%" cy="30%" r="80%"><stop offset="0" stop-color="#ffb3d9"/><stop offset="1" stop-color="#ec4899"/></radialGradient>
+    <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d97706"/><stop offset="1" stop-color="#92400e"/></linearGradient></defs>
+    ${body}${parts.map((d, i) => `<path class="part ${colored[i] ? 'on' : ''}" data-i="${i}" d="${d}" fill="${colored[i] ? on : off}" data-on="${on}" data-off="${off}" stroke="${isCake ? '#b45309' : '#451a03'}" stroke-width="3" stroke-linejoin="round"/>`).join('')}
+    ${isCake ? parts.map((_, i) => { const a = (-90 + 360 * (i + .5) / n) * Math.PI / 180; return `<text x="${110 + 52 * Math.cos(a)}" y="${66 + 52 * Math.sin(a) * .62 + 6}" text-anchor="middle" font-size="18" pointer-events="none">${colored[i] ? '🍓' : ''}</text>`; }).join('') : ''}
+  </svg>`;
+}
+ASK.parts = (lv, el) => {
+  const type = lv === 1 ? pick(['total', 'colored']) : lv === 2 ? 'color' : pick(['color', 'which', 'which']);
+  const kind = pick(['gateau', 'gateau', 'bar']), nm = kind === 'gateau' ? 'le gâteau' : 'la tablette de chocolat';
+  if (type === 'total' || type === 'colored') {
+    const n = rand(2, 6), k = rand(1, n - 1), col = shuffle(Array.from({ length: n }, (_, i) => i < k));
+    el.innerHTML = `<div class="qtitle">${type === 'total' ? `En combien de parts est coupé ${nm}&nbsp;?` : 'Combien de parts sont roses&nbsp;?'}</div>${partsSVG(kind, n, col)}<div class="answers"></div>`;
+    const ans = type === 'total' ? n : k;
+    choices(el.querySelector('.answers'), near(ans, 3, 1, 8), ans);
+    say(type === 'total' ? `En combien de parts est coupé ${nm}, {n} ?` : 'Compte les parts roses, {n} !');
+    return;
+  }
+  if (type === 'color') {
+    const den = pick(lv === 2 ? [2, 2, 4] : [2, 3, 4]), n = den * (Math.random() < .4 ? 2 : 1), need = n / den;
+    const [fw, fs] = FRAC[den];
+    el.innerHTML = `<div class="qtitle">Colorie <span class="hl">${fw}</span> ${fs} ${kind === 'gateau' ? 'du gâteau' : 'de la tablette'}</div>
+      ${partsSVG(kind, n, [])}<div class="qtitle" style="font-size:1.05em">Touche les parts pour les colorier 🍓</div>`;
+    let over = false;
+    el.querySelectorAll('.part').forEach(p => p.addEventListener('click', () => {
+      if (R.locked) return;
+      p.classList.toggle('on'); p.setAttribute('fill', p.classList.contains('on') ? p.dataset.on : p.dataset.off); sfx.tap();
+      const r = p.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 10);
+      const c = el.querySelectorAll('.part.on').length;
+      if (c === need) { praise(); answered(); }
+      else if (c > need && !over) { over = true; R.tries++; sfx.bad(); say(`Oups, c’est trop ! ${fw.charAt(0).toUpperCase() + fw.slice(1)}, c’est ${need} part${need > 1 ? 's' : ''} sur ${n}. Touche une part pour l’enlever.`, { mood: 'sad' }); }
+    }));
+    say(`Colorie ${fw} ${kind === 'gateau' ? 'du gâteau' : 'de la tablette'}, {n} ! ${n === den ? '' : `Il y a ${n} parts.`}`);
+    return;
+  }
+  // which : quel dessin montre la fraction ?
+  const den = pick([2, 3, 4]), [fw, fs] = FRAC[den];
+  const good = { n: den, k: 1 }, opts = [good];
+  const bad = [{ n: den, k: den - 1 }, { n: den + 1, k: 1 }, { n: den === 2 ? 3 : 2, k: 1 }, { n: 4, k: 3 }].filter(o => o.k / o.n !== 1 / den);
+  const sig = new Set(); shuffle(bad).filter(o => { const k = o.n + '/' + o.k; if (sig.has(k)) return false; sig.add(k); return true; }).slice(0, 2).forEach(o => opts.push(o));
+  el.innerHTML = `<div class="qtitle">Quel gâteau montre <span class="hl">${fw}</span> ${fs}&nbsp;?</div><div class="answers pick3"></div>`;
+  const box = el.querySelector('.answers');
+  shuffle(opts).forEach(o => {
+    const b = document.createElement('button'); b.className = 'ans pic'; b.dataset.ok = o === good ? 1 : 0;
+    b.innerHTML = partsSVG('gateau', o.n, Array.from({ length: o.n }, (_, i) => i < o.k), false);
+    b.onclick = () => { if (R.locked) return; if (o === good) { b.classList.add('good'); burstAt(b, 50); praise(); answered(); } else { b.classList.add('bad'); b.disabled = true; if (miss()) box.querySelector('[data-ok="1"]').classList.add('glow'); } };
+    box.append(b);
+  });
+  say(`Quel gâteau montre ${fw}, {n} ? ${fw === 'la moitié' ? 'Une part sur deux.' : fw === 'le tiers' ? 'Une part sur trois.' : 'Une part sur quatre.'}`);
+};
+
 /* =========================================================
    LE SAPIN MAGIQUE (progrès)
    ========================================================= */
@@ -1331,6 +1456,30 @@ $('#voiceTry').onclick = () => speak(fmt('Coucou {n}! Moi, c’est Pluuume. On j
 $('#setClose').onclick = () => { $('#setModal').classList.remove('on'); };
 $('#setModal').onclick = e => { if (e.target.id === 'setModal') $('#setModal').classList.remove('on'); };
 applySettings();
+
+/* ---------------- La boîte magique : compte à rebours de Noël + surprise du jour ---------------- */
+const SURPRISES = [['⛄', 'un bonhomme de neige'], ['🦌', 'un petit renne'], ['🍪', 'un biscuit de Noël'], ['🧸', 'un ourson tout doux'], ['🦄', 'une licorne magique'],
+  ['🎀', 'un joli ruban'], ['🌟', 'une étoile brillante'], ['🍭', 'une sucette géante'], ['🧦', 'une chaussette de Noël'], ['🐧', 'un pingouin rigolo'], ['🎈', 'un ballon'],
+  ['🍫', 'du chocolat chaud'], ['🛷', 'un traîneau'], ['🧚', 'une petite fée'], ['🐱', 'un chaton'], ['🌈', 'un arc-en-ciel'], ['👑', 'une couronne de princesse'], ['🔔', 'une clochette'],
+  ['🦋', 'un papillon'], ['🎄', 'un mini sapin'], ['🐻‍❄️', 'un ours polaire'], ['🍬', 'un bonbon'], ['💎', 'un diamant'], ['🎅', 'le père Noël']];
+function updateBox() {
+  const d = daysToXmas();
+  $('#mbNum').textContent = d > 0 ? d : '🎄';
+  $('#mbNum').setAttribute('font-size', d > 0 ? (d > 99 ? 26 : 34) : 30);
+  $('#mbLbl').textContent = d > 1 ? 'dodos' : d === 1 ? 'dodo' : d === 0 ? 'Noël !' : 'fêtes';
+}
+$('#magicBox').addEventListener('click', () => {
+  const box = $('#magicBox'); if (box.classList.contains('open')) return;
+  ac(); box.classList.add('open'); sfx.sparkle(); setTimeout(() => sfx.bell(), 150);
+  const r = box.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 70);
+  const now = new Date(), seed = now.getFullYear() * 400 + now.getMonth() * 31 + now.getDate();
+  const [e, w] = SURPRISES[seed % SURPRISES.length], d = daysToXmas();
+  const pop = document.createElement('div'); pop.className = 'mb-pop'; pop.textContent = e; document.body.append(pop); setTimeout(() => pop.remove(), 2700);
+  const cd = d > 1 ? `Plus que ${d} dodos avant Noël, {n} !` : d === 1 ? 'Noël, c’est demain, {n} !' : d === 0 ? 'C’est Noël aujourd’hui, {n} ! Joyeux Noël !' : 'Joyeuses fêtes, {n} !';
+  say(`${cd} La surprise du jour, c’est ${w} ! ${e}`, { mood: 'joy' });
+  setTimeout(() => box.classList.remove('open'), 2600);
+});
+updateBox(); setInterval(updateBox, 60000);
 
 /* ---------------- Démarrage ---------------- */
 renderKnown();
