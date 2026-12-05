@@ -619,6 +619,7 @@ footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
     <div class="opt"><span>🐢 Vitesse de la voix</span><div class="seg" data-k="slow"><button data-v="1">Lente</button><button data-v="0">Normale</button></div></div>
     <div class="opt"><span>🔔 Petits sons</span><div class="seg" data-k="sfx"><button data-v="1">Oui</button><button data-v="0">Non</button></div></div>
     <div class="opt"><span>🎵 Musique</span><div class="seg" data-k="music"><button data-v="1">Oui</button><button data-v="0">Non</button></div></div>
+    <div class="opt"><span>🖥️ Écran tactile Mac : inverser le trait</span><div class="seg" data-k="wheelInvert"><button data-v="1">Oui</button><button data-v="0">Non</button></div></div>
     <div class="opt"><span>🐶 Abby passe dire bonjour</span><div class="seg" data-k="abby"><button data-v="1">Oui</button><button data-v="0">Non</button></div></div>
     <div class="opt"><span>🔤 Police</span><div class="seg" data-k="font"><button data-v="lexend">Lexend</button><button data-v="andika">Andika</button><button data-v="comic">Comic</button></div></div>
     <div class="opt"><span>🔍 Taille du texte</span><div class="seg" data-k="size"><button data-v="1">Normale</button><button data-v="1.15">Grande</button><button data-v="1.3">Très grande</button></div></div>
@@ -646,7 +647,7 @@ const STORE = 'etincelle_v1';
 let DB;
 try { DB = JSON.parse(localStorage.getItem(STORE)) || null; } catch (e) { DB = null; }
 if (!DB) DB = { players: {}, current: null, settings: {} };
-const S = Object.assign({ pron: 'plume', gkey: '', random: 0, voice: 1, gvoice: 1, slow: 0, sfx: 1, music: 0, abby: 1, font: 'lexend', size: '1' }, DB.settings);
+const S = Object.assign({ wheelInvert: 0, pron: 'plume', gkey: '', random: 0, voice: 1, gvoice: 1, slow: 0, sfx: 1, music: 0, abby: 1, font: 'lexend', size: '1' }, DB.settings);
 DB.settings = S;
 S.random = '1';   // on démarre toujours en mode hasard
 if (!S.pron || /-/.test(S.pron)) S.pron = 'plume';   // l'ancien « Plu-ume » se lisait « plumé »
@@ -1356,6 +1357,19 @@ function penBar(el, onChange) {
   sync();
 }
 
+/* Écrans tactiles sur Mac (pilote UPDD) : un glissé du doigt dans le navigateur arrive souvent comme un « défilement ».
+   On le transforme en trait : le point de départ est sous le doigt, puis on suit le défilement. */
+function wheelDraw(cv, isDone, pos, startAt, moveTo, up) {
+  let active = false, p = null, t = null;
+  cv.addEventListener('wheel', e => {
+    if (isDone() || e.ctrlKey) return; e.preventDefault();
+    const r = cv.getBoundingClientRect(), k = (cv.width / (window.devicePixelRatio > 1 ? Math.min(2, devicePixelRatio) : 1)) / r.width;
+    const m = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? r.height : 1, inv = +S.wheelInvert ? -1 : 1;
+    if (!active) { active = true; p = pos(e); startAt(p); }
+    else { p = { x: p.x - inv * e.deltaX * m * k, y: p.y - inv * e.deltaY * m * k }; moveTo(p); }
+    clearTimeout(t); t = setTimeout(() => { active = false; up(); }, 180);
+  }, { passive: false });
+}
 function makeCanvas(el, bw, bh, maxW = 560) {
   const wrap = document.createElement('div'); wrap.className = 'boardwrap'; el.append(wrap);
   const avail = Math.min(maxW, (el.clientWidth || maxW) - 4, innerWidth - 44);
@@ -1442,17 +1456,19 @@ function TraceBoard(el, cfg) {
   }
   function finish() { if (done) return; done = true; down = false; nib = null; dirty = true; scratchLevel(0); const r = cv.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 90); cfg.onDone && cfg.onDone(); }
   function pos(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
-  cv.addEventListener('pointerdown', e => { if (done) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} down = true; const p = pos(e); last = p; if (cfg.mode === 'free') free.push([p]); scratchStart(); step(p.x, p.y); dirty = true; });
-  cv.addEventListener('pointermove', e => {
-    if (!down || done) return; e.preventDefault();
-    const p = pos(e), dist = Math.hypot(p.x - last.x, p.y - last.y), n = Math.max(1, Math.ceil(dist / 3));
+  function startAt(p) { down = true; last = p; if (cfg.mode === 'free') free.push([p]); scratchStart(); step(p.x, p.y); dirty = true; }
+  cv.addEventListener('pointerdown', e => { if (done) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} startAt(pos(e)); });
+  cv.addEventListener('pointermove', e => { if (!down || done) return; e.preventDefault(); moveTo(pos(e)); });
+  function moveTo(p) {
+    const dist = Math.hypot(p.x - last.x, p.y - last.y), n = Math.max(1, Math.ceil(dist / 3));
     for (let i = 1; i <= n; i++) step(last.x + (p.x - last.x) * i / n, last.y + (p.y - last.y) * i / n);
     if (cfg.mode === 'free' && free.length) free[free.length - 1].push(p);
     last = p; dirty = true; scratchLevel(nib && !nib.off ? Math.min(.05, .006 * dist) : 0);
     if (nib && !nib.off) { const [nx, ny] = screen(nib); addP(nx, ny, 1, .3); }
-  });
+  }
   const up = () => { down = false; nib = null; dirty = true; scratchLevel(0); if (ready && !done) setTimeout(finish, 250); };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  wheelDraw(cv, () => done, pos, startAt, moveTo, up);
   const preFill = ctx.createLinearGradient(0, 0, W, H); preFill.addColorStop(0, '#5eead4'); preFill.addColorStop(1, '#8b5cf6');
   // fond fixe (lignes, sillons, moitié déjà dessinée) préparé une seule fois
   const bg = document.createElement('canvas'), dpr = cv.width / W; bg.width = cv.width; bg.height = cv.height;
@@ -1605,13 +1621,16 @@ ASK.laby = (lv, el) => {
     abbyBusy = false; abbyPop('Wouf ! Merci {n}, tu m’as trouvé mon cadeau !', true); traceDone('Bravo');
   }
   const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * W / r.height }; };
-  cv.addEventListener('pointerdown', e => { if (done) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} down = true; last = pos(e); scratchStart(); step(last.x, last.y); });
-  cv.addEventListener('pointermove', e => {
-    if (!down || done) return; e.preventDefault(); const p = pos(e), d = Math.hypot(p.x - last.x, p.y - last.y), m = Math.max(1, Math.ceil(d / (cs / 4)));
+  const mStart = p => { down = true; last = p; scratchStart(); step(p.x, p.y); };
+  cv.addEventListener('pointerdown', e => { if (done) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} mStart(pos(e)); });
+  cv.addEventListener('pointermove', e => { if (!down || done) return; e.preventDefault(); mMove(pos(e)); });
+  function mMove(p) {
+    const d = Math.hypot(p.x - last.x, p.y - last.y), m = Math.max(1, Math.ceil(d / (cs / 4)));
     for (let i = 1; i <= m && !done; i++) step(last.x + (p.x - last.x) * i / m, last.y + (p.y - last.y) * i / m);
     last = p; scratchLevel(Math.min(.05, .006 * d));
-  });
+  }
   const up = () => { down = false; scratchLevel(0); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  wheelDraw(cv, () => done, pos, mStart, mMove, up);
   function draw(t) {
     if (!cv.isConnected) { scratchLevel(0); return; }
     ctx.clearRect(0, 0, W, W); drawGrooves(ctx, edges, G);
