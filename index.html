@@ -134,16 +134,27 @@ canvas.board{touch-action:none;border-radius:26px;background:linear-gradient(160
 .pad .padx{font-size:1.6em}
 .pvexp{font-size:1.3em;font-weight:800;text-align:center;background:#fff;border-radius:20px;padding:10px 18px;box-shadow:0 5px 0 #e9d5ff}
 @media (max-width:600px){.pvslot{width:76px;height:94px}.pad{grid-template-columns:repeat(3,76px)}.pad button{height:64px}}
-#kbd{margin-top:14px;display:flex;flex-direction:column;gap:7px;align-items:center;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.krow{display:flex;gap:6px;justify-content:center;width:100%}
-.key{font-family:'Andika',var(--font);font-size:1.45em;font-weight:700;flex:0 1 60px;min-width:0;height:58px;border-radius:16px;border:3px solid #f5d0fe;background:#fff;color:var(--deep);
-  box-shadow:0 5px 0 #e9a8f5;cursor:pointer;padding:0;letter-spacing:0;transition:transform .08s}
-.key.down,.key:active{transform:translateY(4px);box-shadow:0 1px 0 #e9a8f5;background:#fdf2ff}
-.key.kfn{flex-basis:76px;background:#f3e8ff}.key.kfn.on{background:var(--purple);color:#fff;border-color:var(--purple)}
-.key.kspace{flex:1 1 280px;max-width:360px}
-.key.kok{flex:0 1 130px;background:linear-gradient(180deg,#ff6fb5,#e11d84);color:#fff;border-color:#e11d84;box-shadow:0 5px 0 #9d174d;font-family:var(--font);font-size:1.1em}
+#kbd{margin-top:16px;display:flex;flex-direction:column;gap:8px;align-items:center;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  background:linear-gradient(180deg,#ffd6ea,#ffb8d9);padding:12px 10px 14px;border-radius:28px;box-shadow:inset 0 2px 0 rgba(255,255,255,.7),0 6px 0 #f472b6,0 12px 24px rgba(236,72,153,.25)}
+.krow{display:flex;gap:7px;justify-content:center;width:100%}
+.key{position:relative;font-family:'Andika',var(--font);font-size:1.5em;font-weight:700;flex:0 1 60px;min-width:0;height:60px;border-radius:18px;border:none;padding:0;letter-spacing:0;color:#831843;cursor:pointer;
+  background:linear-gradient(180deg,#fff7fb 0%,#ffe1ef 55%,#ffcbe3 100%);box-shadow:0 5px 0 #f472b6,0 7px 10px rgba(190,24,93,.18),inset 0 2px 0 #fff;transition:transform .08s,box-shadow .08s}
+.key::after{content:'';position:absolute;left:18%;right:18%;top:6px;height:22%;border-radius:999px;background:rgba(255,255,255,.75);pointer-events:none}
+.key.down,.key:active{transform:translateY(4px);box-shadow:0 1px 0 #f472b6,inset 0 2px 0 #fff}
+.key.kfn{flex-basis:76px;background:linear-gradient(180deg,#ffd0e6,#ffa8cf);color:#9d174d}
+.key.kfn.on{background:linear-gradient(180deg,#ff8cc6,#ec4899);color:#fff}
+.key.kemo{flex-basis:76px;font-size:1.7em;background:linear-gradient(180deg,#fff3c4,#ffd96b);box-shadow:0 5px 0 #f59e0b,inset 0 2px 0 #fff}
+.key.kspace{flex:1 1 260px;max-width:340px;color:#db2777}
+.key.kok{flex:0 1 130px;background:linear-gradient(180deg,#ff7ab8,#e11d84);color:#fff;box-shadow:0 5px 0 #9d174d,inset 0 2px 0 rgba(255,255,255,.5);font-family:var(--font);font-size:1.1em}
+#emoPick{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;background:linear-gradient(180deg,#ffe0f0,#f5d0fe);padding:6px}
+#emoPick.on{display:flex;animation:pop .25s ease}
+#emoHead{display:flex;justify-content:space-between;align-items:center;padding:4px 10px;color:#9d174d;font-size:1.2em}
+#emoClose{width:52px;height:52px;border-radius:50%;border:none;background:#fff;color:#be185d;font-size:1.4em;font-weight:800;box-shadow:0 4px 0 #f472b6;cursor:pointer}
+#emoGrid{display:grid;justify-content:center;overflow:auto;flex:1;-webkit-overflow-scrolling:touch}
+.emo{border:none;background:none;padding:0;margin:0;cursor:pointer;line-height:1;border-radius:10px;font-size:inherit}
+.emo:active{background:#fff;transform:scale(1.4)}
 input#nameIn{caret-color:transparent;cursor:default}
-@media (max-width:600px){.key{height:48px;font-size:1.15em;border-radius:12px;border-width:2px}.krow{gap:4px}#kbd{gap:6px}}
+@media (max-width:600px){.key{height:48px;font-size:1.15em;border-radius:12px}.key::after{top:4px}.krow{gap:4px}#kbd{gap:6px;padding:8px 6px 10px;border-radius:20px}.key.kemo,.key.kfn{flex-basis:56px}}
 .gcard{position:relative;border:none;font-family:inherit;color:var(--deep);text-align:left;cursor:pointer;
   background:#fff;border-radius:28px;padding:18px 18px 16px 104px;min-height:120px;
   box-shadow:0 7px 0 var(--c,#f472b6),0 12px 24px rgba(76,29,149,.25);transition:transform .15s}
@@ -450,27 +461,27 @@ footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
       <radialGradient id="muz" cx="40%" cy="30%" r="70%"><stop offset="0" stop-color="#d6d3d1"/><stop offset="1" stop-color="#a8a29e"/></radialGradient>
       <radialGradient id="hatG" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#f87171"/><stop offset="1" stop-color="#b91c1c"/></radialGradient>
     </defs>
-    <ellipse cx="70" cy="154" rx="34" ry="5" fill="#3b0764" opacity=".18"/>
+    <ellipse cx="70" cy="154" rx="26" ry="5" fill="#3b0764" opacity=".18"/>
     <g class="f-all"><g class="f-float">
 
       <!-- legs -->
-      <ellipse cx="54" cy="140" rx="12" ry="9" fill="url(#fur)"/><ellipse cx="86" cy="140" rx="12" ry="9" fill="url(#fur)"/>
-      <path d="M48 146 l-2 5 M53 147 l-1 5 M58 146 l0 5 M82 146 l0 5 M87 147 l1 5 M92 146 l2 5" stroke="#78716c" stroke-width="2" stroke-linecap="round"/>
+      <ellipse cx="59" cy="140" rx="10" ry="8" fill="url(#fur)"/><ellipse cx="81" cy="140" rx="10" ry="8" fill="url(#fur)"/>
+      <path d="M54 145 l-2 5 M59 146 l-1 5 M64 145 l0 5 M76 145 l0 5 M81 146 l1 5 M86 145 l2 5" stroke="#78716c" stroke-width="2" stroke-linecap="round"/>
       <!-- body -->
-      <ellipse cx="70" cy="110" rx="32" ry="33" fill="url(#fur)"/>
-      <ellipse cx="70" cy="116" rx="18" ry="20" fill="#d6d3d1" opacity=".6"/>
+      <ellipse cx="70" cy="108" rx="23" ry="32" fill="url(#fur)"/>
+      <ellipse cx="70" cy="114" rx="13" ry="19" fill="#d6d3d1" opacity=".6"/>
       <path d="M70 92 L70 136" stroke="#a8a29e" stroke-width="1" opacity=".6"/>
       <!-- left arm -->
-      <path d="M44 100 Q34 116 44 126" stroke="url(#fur)" stroke-width="12" fill="none" stroke-linecap="round"/>
-      <path d="M40 128 l-3 5 M45 129 l0 6 M50 128 l3 5" stroke="#78716c" stroke-width="2" stroke-linecap="round"/>
+      <path d="M52 96 Q42 112 48 124" stroke="url(#fur)" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <path d="M44 126 l-3 5 M49 127 l0 6 M54 126 l3 5" stroke="#78716c" stroke-width="2" stroke-linecap="round"/>
       <!-- right arm with wand -->
-      <path d="M94 100 Q108 94 110 80" stroke="#b8b2ac" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <path d="M88 96 Q104 92 110 80" stroke="#b8b2ac" stroke-width="10" fill="none" stroke-linecap="round"/>
       <path d="M110 80 L122 46" stroke="#c084fc" stroke-width="3.5" stroke-linecap="round"/>
       <path d="M105 76 l-3 -5 M110 74 l0 -6 M115 76 l3 -5" stroke="#78716c" stroke-width="2" stroke-linecap="round"/>
       <path class="wandstar" d="M124 30 L127.5 38.5 L136 40 L129.5 45.5 L131.5 54 L124 49.5 L116.5 54 L118.5 45.5 L112 40 L120.5 38.5 Z" fill="#fbbf24" stroke="#fff" stroke-width="1.2"/>
       <!-- head -->
-      <ellipse cx="70" cy="58" rx="37" ry="33" fill="url(#fur)"/>
-      <ellipse cx="70" cy="60" rx="31" ry="25" fill="url(#face)"/>
+      <ellipse cx="70" cy="58" rx="34" ry="32" fill="url(#fur)"/>
+      <ellipse cx="70" cy="60" rx="29" ry="24" fill="url(#face)"/>
       <ellipse cx="55" cy="58" rx="14" ry="10.5" transform="rotate(25 55 58)" fill="url(#patch)"/>
       <ellipse cx="85" cy="58" rx="14" ry="10.5" transform="rotate(-25 85 58)" fill="url(#patch)"/>
       <g class="eye"><circle cx="56" cy="56" r="9.5" fill="url(#gold)"/><circle cx="56.5" cy="56.5" r="7" fill="url(#pupil)"/><circle cx="53.5" cy="53" r="2.6" fill="#fff"/><circle cx="59" cy="59.5" r="1.1" fill="#fff" opacity=".8"/></g>
@@ -587,6 +598,7 @@ footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
 
 
 <!-- ========== RÉGLAGES ========== -->
+<div id="emoPick"><div id="emoHead"><b>Choisis un emoji ✨</b><button id="emoClose" aria-label="Fermer">✕</button></div><div id="emoGrid"></div></div>
 <div class="modal" id="setModal">
   <div class="card">
     <h2>⚙️ Réglages</h2>
@@ -671,7 +683,8 @@ function useName() { const u = sinceName >= 4 || (sinceName >= 2 && Math.random(
 function fmt(s, use) {
   if (!s.includes('{n}')) return s;
   if (use === undefined) use = useName();
-  if (use && NAME) return s.replace(/\{n\}/g, NAME);
+  const spokenName = NAME.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu, '').trim();   // les emojis du prénom ne sont pas lus
+  if (use && spokenName) return s.replace(/\{n\}/g, NAME);
   return s.replace(/\b(pour|de|avec) \{n\}/g, '$1 toi').replace(/\s*,\s*\{n\}/g, '').replace(/\s*\{n\}\s*,/g, ',')
           .replace(/\s*\{n\}/g, '').replace(/\s+([!?.])/g, ' $1').replace(/^\s+/, '');
 }
@@ -960,31 +973,59 @@ $('#goBtn').onclick = () => { goFull(); login($('#nameIn').value); };
 })();
 /* Clavier à l'écran (dans la police du jeu) : jamais le clavier de l'iPad / iPhone */
 const KBD_ROWS = [['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'], ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'], ['⇧', 'z', 'x', 'c', 'v', 'b', 'n', 'm', '⌫'],
-  ['é', 'è', 'ê', 'ë', 'à', 'â', 'ç', 'î', 'ï', 'ô'], ['-', 'espace', 'OK']];
+  ['é', 'è', 'ê', 'ë', 'à', 'â', 'ç', 'î', 'ï', 'ô'], ['😊', '-', 'espace', 'OK']];
 let kbdShift = null;   // null = automatique (majuscule au début du prénom)
 function kbdUpper() { const v = $('#nameIn').value; return kbdShift ?? (v === '' || /[\s-]$/.test(v)); }
 function kbdRender() {
   const up = kbdUpper();
   $('#kbd').innerHTML = KBD_ROWS.map(r => `<div class="krow">${r.map(k => {
-    const cls = k === 'OK' ? 'kok' : k === 'espace' ? 'kspace' : k === '⌫' || k === '⇧' ? 'kfn' + (k === '⇧' && up ? ' on' : '') : '';
-    const lab = k.length === 1 && k !== '⇧' && k !== '⌫' && k !== '-' ? (up ? k.toLocaleUpperCase('fr') : k) : k === 'espace' ? '␣' : k === 'OK' ? '✓ OK' : k;
+    const cls = k === 'OK' ? 'kok' : k === 'espace' ? 'kspace' : k === '😊' ? 'kemo' : k === '⌫' || k === '⇧' ? 'kfn' + (k === '⇧' && up ? ' on' : '') : '';
+    const lab = k === '😊' ? '😊' : k.length === 1 && k !== '⇧' && k !== '⌫' && k !== '-' ? (up ? k.toLocaleUpperCase('fr') : k) : k === 'espace' ? '␣' : k === 'OK' ? '✓ OK' : k;
     return `<button class="key ${cls}" data-k="${k}">${lab}</button>`; }).join('')}</div>`).join('');
 }
 function kbdPress(k) {
   const inp = $('#nameIn'); let v = inp.value;
   if (k === 'OK') { goFull(); login(v); return; }
-  if (k === '⌫') v = v.slice(0, -1);
+  if (k === '😊') { openEmoji(); return; }
+  if (k === '⌫') v = [...v].slice(0, -1).join('');
   else if (k === '⇧') { kbdShift = !kbdUpper(); kbdRender(); sfx.tap(); return; }
-  else if (v.length < 16) { const ch = k === 'espace' ? ' ' : k; v += (kbdUpper() && ch.length === 1 ? ch.toLocaleUpperCase('fr') : ch); }
+  else if ([...v].length < 16) { const ch = k === 'espace' ? ' ' : k; v += (kbdUpper() && ch.length === 1 ? ch.toLocaleUpperCase('fr') : ch); }
   inp.value = v; kbdShift = null; sfx.tap(); kbdRender();
 }
 $('#kbd').addEventListener('pointerdown', e => { const b = e.target.closest('.key'); if (!b) return; e.preventDefault(); b.classList.add('down'); setTimeout(() => b.classList.remove('down'), 140); burstAt(b, 6); kbdPress(b.dataset.k); });
 addEventListener('keydown', e => {   // un vrai clavier fonctionne aussi
-  if (!$('#sWelcome').classList.contains('on') || $('#setModal').classList.contains('on')) return;
+  if (!$('#sWelcome').classList.contains('on') || $('#setModal').classList.contains('on') || $('#emoPick').classList.contains('on')) return;
   if (e.key === 'Enter') kbdPress('OK'); else if (e.key === 'Backspace') { e.preventDefault(); kbdPress('⌫'); }
   else if (e.key === ' ') kbdPress('espace'); else if (e.key.length === 1 && /[\p{L}-]/u.test(e.key)) { const inp = $('#nameIn'); if (inp.value.length < 16) { inp.value += kbdUpper() ? e.key.toLocaleUpperCase('fr') : e.key; kbdRender(); } }
 });
 kbdRender();
+
+/* Sélecteur d'emojis plein écran : 400 emojis (40 × 10 à l'horizontale, 10 × 40 à la verticale) */
+const EMOJIS = (() => {
+  const list = [...'🎄🎅🤶🦌🎁🎀🔔🕯️🧦🍪🥛⛄☃️❄️🌟⭐✨🦄🧚👑💎🔮🪄🧜‍♀️👸🌈💖💗💓💞💕💘💝❤️🧡💛💚💙💜🤍🤎🩷🩵🌸🌺🌻🌼🌷🌹💐🍀🌱🌲🌳🌴🌵🍁🍂🍄🌙☀️🌤️☁️⚡🔥💧🌊🫧🎈🎉🎊🪅🎨🖍️✏️📚🎵🎶🎸🎹🥁🎺🎻⚽🏀🏈⚾🎾🏐🎯🪁🧸🪀🎠🎡🎢🚀✈️🚁🚂🚗🚲🛴⛵🏰🏠🎪🧁🍰🎂🍭🍬🍫🍩🍦🍓🍒🍉🍌🍎🍊🍋🍇🫐🥝🍍🥥🥕🌽🥨🧇🥞🍕🍔🍟🌭🌮🍿'.matchAll(/\p{Extended_Pictographic}(\u{FE0F})?(\u{200D}\p{Extended_Pictographic}(\u{FE0F})?)*/gu)].map(m => m[0]);
+  const ranges = [[0x1F600, 0x1F64F], [0x1F970, 0x1F97A], [0x1F910, 0x1F92B], [0x1F400, 0x1F43F], [0x1F980, 0x1F9AE], [0x1F330, 0x1F344], [0x1F345, 0x1F37F], [0x1F950, 0x1F96F], [0x1F380, 0x1F393], [0x1F3A0, 0x1F3C4], [0x1F680, 0x1F6A4]];
+  const skip = new Set([0x1F346, 0x1F351, 0x1F376, 0x1F377, 0x1F378, 0x1F379, 0x1F37A, 0x1F37B, 0x1F37E, 0x1F3B0, 0x1F92C, 0x1F9A0, 0x1F635, 0x1F92E, 0x1F922]);
+  for (const [a, b] of ranges) for (let c = a; c <= b; c++) if (!skip.has(c)) list.push(String.fromCodePoint(c));
+  return [...new Set(list)].slice(0, 400);
+})();
+function openEmoji() {
+  const box = $('#emoPick'), grid = $('#emoGrid');
+  if (!grid.childElementCount) grid.innerHTML = EMOJIS.map(e => `<button class="emo">${e}</button>`).join('');
+  box.classList.add('on'); layoutEmoji(); sfx.sparkle();
+}
+function layoutEmoji() {
+  const box = $('#emoPick'); if (!box.classList.contains('on')) return;
+  const land = innerWidth >= innerHeight, cols = land ? 40 : 10, rows = land ? 10 : 40, top = $('#emoHead').offsetHeight + 8;
+  const cw = (innerWidth - 12) / cols, ch = land ? (innerHeight - top - 8) / rows : cw;
+  const g = $('#emoGrid'); g.style.gridTemplateColumns = `repeat(${cols}, ${cw}px)`; g.style.gridAutoRows = ch + 'px'; g.style.fontSize = Math.min(cw, ch) * .8 + 'px';
+}
+addEventListener('resize', layoutEmoji);
+$('#emoGrid').addEventListener('click', e => {
+  const b = e.target.closest('.emo'); if (!b) return;
+  const inp = $('#nameIn'); if ([...inp.value].length < 16) inp.value += b.textContent;
+  burstAt(b, 20); sfx.ding(); setTimeout(() => { $('#emoPick').classList.remove('on'); kbdRender(); }, 180);
+});
+$('#emoClose').onclick = () => { $('#emoPick').classList.remove('on'); sfx.tap(); };
 
 /* ---------------- Menu ---------------- */
 function daysToXmas() {
