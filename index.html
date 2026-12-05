@@ -2135,12 +2135,6 @@ setTimeout(() => placeBox(false), 300);
 /* ---------------- Bouton Quitter ---------------- */
 let exitArm = false, exitT = null;
 $('#exitBtn').onclick = () => {
-  if (!exitArm) {   // deux touches pour quitter (pas de sortie par accident)
-    exitArm = true; $('#exitBtn').classList.add('arm'); sfx.tap();
-    speak(fmt('Tu veux partir, {n} ? Touche encore le bouton rouge.'));
-    clearTimeout(exitT); exitT = setTimeout(() => { exitArm = false; $('#exitBtn').classList.remove('arm'); }, 4000);
-    return;
-  }
   exitArm = false; $('#exitBtn').classList.remove('arm');
   save(); setMusic(false); sfx.fanfare();
   speak(fmt('Au revoir {n} ! À bientôt pour d’autres jeux magiques !'));
