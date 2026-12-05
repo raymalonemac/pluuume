@@ -8,13 +8,23 @@ Pluuume, un paresseux magique (prononcé « Pluuuuume ! »), guide l'enfant, l'a
 
 ## Les jeux
 
-| Jeu | Ce qu'on apprend | Niveaux |
-|---|---|---|
-| 🎁 Compte les trésors | Compter jusqu'à 15 (on peut toucher les objets pour les compter) | 3 |
-| 🧮 Calcul magique | Additions et soustractions avec des images | 4 |
-| 🔤 Lettres jumelles | Distinguer b / d / p / q / m / n | 3 |
-| 🧩 Syllabes de Noël | Remettre les syllabes d'un mot dans l'ordre | 2 |
-| ✏️ Mots magiques | Trouver la lettre manquante, puis écrire le mot | 3 |
+**🔢 Les nombres**
+- 🎁 **Compter** : compter jusqu'à 15 (on touche les objets pour compter)
+- ➕ **Calculer** : additions, soustractions et « plus ou moins ? »
+- ✍️ **Chiffres** : écrire les chiffres 0 à 9 dans le sillon magique
+
+**🔤 Les lettres**
+- 🖍️ **Lettres** : écrire les lettres dans le sillon magique (dont b, d, p, q)
+- 🔎 **b ou d ?** : distinguer b / d / p / q / m / n
+- 🧩 **Syllabes** : remettre les syllabes d'un mot dans l'ordre
+- 📖 **Mots** : trouver la lettre manquante, puis écrire le mot
+
+**🎨 Dessiner**
+- 🌀 **Labyrinthe** : aider Abby à trouver son cadeau
+- 🦋 **Miroir** : dessiner l'autre moitié (sapin, étoile, papillon…)
+
+### Le sillon magique ✨
+Inspiré des cahiers d'écriture « à sillons » : le tracé est creusé en 3D, le stylo magique est aimanté dans le sillon et le remplit d'encre gel pailletée. On part du point vert et on suit la flèche. L'enfant choisit la couleur sur la bande arc-en-ciel (ou l'encre 🌈) et la grosseur du stylo.
 
 ## Pensé pour la dyslexie
 

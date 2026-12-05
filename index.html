@@ -52,6 +52,29 @@ input#nameIn:focus{border-color:var(--purple);box-shadow:0 0 0 6px rgba(168,85,2
 /* ---------- menu ---------- */
 .countdown{background:rgba(255,255,255,.9);border-radius:999px;padding:6px 20px;font-weight:600;color:#be185d}
 .games{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;width:100%}
+h3.sec{color:#fff;font-size:1.35em;margin:6px 0 -4px;width:100%;text-shadow:0 2px 0 #a21caf;letter-spacing:.05em}
+.tiles-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;width:100%}
+.gtile{border:none;font-family:inherit;color:var(--deep);cursor:pointer;background:#fff;border-radius:30px;padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:4px;
+  box-shadow:0 8px 0 var(--c),0 12px 22px rgba(76,29,149,.25);transition:transform .15s;border:5px solid var(--c)}
+.gtile:hover{transform:translateY(-4px) rotate(-1deg)}.gtile:active{transform:translateY(5px)}
+.gtile .ico{font-size:3.2em;line-height:1.1;filter:drop-shadow(0 4px 0 rgba(0,0,0,.08))}
+.gtile b{font-size:1.25em;letter-spacing:.06em}
+.gtile .lv{font-size:.85em;letter-spacing:0}.gtile .lv .off{opacity:.2;filter:grayscale(1)}
+.hl{color:var(--pink);font-family:'Andika',var(--font);font-size:1.5em}
+.mini{font-size:1.6em;letter-spacing:.1em;text-align:center;max-width:100%}
+.boardwrap{display:flex;justify-content:center;width:100%}
+canvas.board{touch-action:none;border-radius:26px;background:linear-gradient(160deg,#fffdf8,#fdf4ff);box-shadow:inset 0 2px 8px rgba(124,58,237,.12),0 4px 0 #f5d0fe}
+.penbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;width:100%}
+.rainbow{position:relative;flex:1;min-width:180px;max-width:360px;height:38px;border-radius:999px;cursor:pointer;touch-action:none;border:4px solid #fff;
+  background:linear-gradient(90deg,hsl(0,95%,60%),hsl(45,95%,60%),hsl(90,95%,55%),hsl(150,90%,50%),hsl(195,95%,55%),hsl(240,95%,65%),hsl(285,95%,62%),hsl(330,95%,62%),hsl(359,95%,60%));box-shadow:0 4px 0 #e9d5ff}
+.rainbow.off{opacity:.5}
+.rainbow .knob{position:absolute;top:50%;width:40px;height:40px;border-radius:50%;border:5px solid #fff;transform:translate(-50%,-50%);box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.penbar .rb{font-size:1.4em;width:52px;height:52px;border-radius:50%;border:4px solid #e9d5ff;background:#fff;cursor:pointer}
+.penbar .rb.on{border-color:var(--gold);box-shadow:0 0 0 4px rgba(251,191,36,.4)}
+.sizes{display:flex;gap:8px}
+.sizes button{width:52px;height:52px;border-radius:16px;border:4px solid #e9d5ff;background:#fff;cursor:pointer;display:grid;place-items:center}
+.sizes button.on{border-color:var(--pink)}
+.sizes i{display:block;border-radius:50%}
 .gcard{position:relative;border:none;font-family:inherit;color:var(--deep);text-align:left;cursor:pointer;
   background:#fff;border-radius:28px;padding:18px 18px 16px 104px;min-height:120px;
   box-shadow:0 7px 0 var(--c,#f472b6),0 12px 24px rgba(76,29,149,.25);transition:transform .15s}
@@ -253,7 +276,7 @@ footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
       <button class="iconbtn" id="setBtn" title="Réglages">⚙️</button>
     </div>
     <div class="countdown" id="countdown"></div>
-    <div class="games" id="gameList"></div>
+    <div id="gameList" style="width:100%;display:flex;flex-direction:column;gap:12px"></div>
     <div class="row">
       <button class="btn teal" id="treeBtn">🎄 Mon sapin magique</button>
     </div>
@@ -451,12 +474,17 @@ let P = null;          // joueuse courante
 let NAME = '';
 
 /* ---------------- Jeux ---------------- */
+const SECTIONS = [['nombres', '🔢 Les nombres'], ['lettres', '🔤 Les lettres'], ['dessin', '🎨 Dessiner']];
 const GAMES = {
-  compte:   { name: 'Compte les trésors', sub: 'Compter jusqu’à 15', emoji: '🎁', c: '#fda4af', max: 3 },
-  calcul:   { name: 'Calcul magique',     sub: 'Additions et soustractions', emoji: '🧮', c: '#c4b5fd', max: 4 },
-  lettres:  { name: 'Lettres jumelles',   sub: 'b, d, p, q… ne plus les mêler', emoji: '🔤', c: '#99f6e4', max: 3 },
-  syllabes: { name: 'Syllabes de Noël',   sub: 'Remettre les morceaux de mots', emoji: '🧩', c: '#fde68a', max: 2 },
-  mots:     { name: 'Mots magiques',      sub: 'Trouver les lettres cachées', emoji: '✏️', c: '#f9a8d4', max: 3 },
+  compte:   { name: 'Compter',      emoji: '🎁', c: '#fda4af', max: 3, sec: 'nombres' },
+  calcul:   { name: 'Calculer',     emoji: '➕', c: '#c4b5fd', max: 4, sec: 'nombres' },
+  chiffres: { name: 'Chiffres',     emoji: '✍️', c: '#93c5fd', max: 3, sec: 'nombres', qn: 4 },
+  ecrire:   { name: 'Lettres',      emoji: '🖍️', c: '#99f6e4', max: 3, sec: 'lettres', qn: 4 },
+  lettres:  { name: 'b ou d ?',     emoji: '🔎', c: '#a7f3d0', max: 3, sec: 'lettres' },
+  syllabes: { name: 'Syllabes',     emoji: '🧩', c: '#fde68a', max: 2, sec: 'lettres' },
+  mots:     { name: 'Mots',         emoji: '📖', c: '#f9a8d4', max: 3, sec: 'lettres' },
+  laby:     { name: 'Labyrinthe',   emoji: '🌀', c: '#bef264', max: 3, sec: 'dessin', qn: 3 },
+  miroir:   { name: 'Miroir',       emoji: '🦋', c: '#fbcfe8', max: 2, sec: 'dessin', qn: 3 },
 };
 function newPlayer(name) {
   const g = {}; for (const k in GAMES) g[k] = { level: 1, rounds: 0, correct: 0, total: 0 };
@@ -671,13 +699,16 @@ function menu(first) {
   const d = daysToXmas();
   $('#countdown').textContent = d > 1 ? `🎅 Encore ${d} dodos avant Noël !` : d === 1 ? `🎅 Noël, c’est demain !` : d === 0 ? `🎄 Joyeux Noël !` : `❄️ Joyeuses fêtes !`;
   const gl = $('#gameList'); gl.innerHTML = '';
-  for (const k in GAMES) {
-    const g = GAMES[k], st = P.games[k];
-    const b = document.createElement('button'); b.className = 'gcard'; b.style.setProperty('--c', g.c);
-    b.innerHTML = `<span class="ico">${g.emoji}</span><b>${g.name}</b><small>${g.sub}</small>
-      <div class="lv">Niveau ${st.level} ${'★'.repeat(st.level)}${'☆'.repeat(g.max - st.level)}</div>`;
-    b.onclick = () => { goFull(); sfx.tap(); startGame(k); };
-    gl.append(b);
+  for (const [sec, title] of SECTIONS) {
+    const h = document.createElement('h3'); h.className = 'sec'; h.textContent = title; gl.append(h);
+    const box = document.createElement('div'); box.className = 'tiles-grid'; gl.append(box);
+    for (const k in GAMES) {
+      const g = GAMES[k]; if (g.sec !== sec) continue; const st = P.games[k];
+      const b = document.createElement('button'); b.className = 'gtile'; b.style.setProperty('--c', g.c);
+      b.innerHTML = `<span class="ico">${g.emoji}</span><b>${g.name}</b><span class="lv">${'⭐'.repeat(st.level)}<span class="off">${'⭐'.repeat(g.max - st.level)}</span></span>`;
+      b.onclick = () => { goFull(); sfx.tap(); startGame(k); };
+      box.append(b);
+    }
   }
   if (first) say(P.rounds ? 'Te revoilà, {n} ! Choisis un jeu magique.' : 'Bonjour {n} ! Moi, c’est Pluuume ! Je vais jouer avec toi. Choisis un jeu magique !', { mood: 'joy', name: true });
   else say(pick(['Quel jeu veux-tu faire, {n} ?', 'À toi de choisir, {n} !', 'On joue encore, {n} ?']));
@@ -688,18 +719,18 @@ $('#homeBtn').onclick = () => { R = null; menu(); };
 $('#sayBtn').onclick = () => speak(bubbleSpoken);
 
 /* ---------------- Moteur de jeu ---------------- */
-const QN = 5;  // questions par partie
+const qn = () => (R && GAMES[R.id].qn) || 5;  // questions par partie
 let R = null;
 function startGame(id) {
   R = { id, level: P.games[id].level, i: 0, good: 0, res: [], tries: 0, locked: false, used: [] };
   show('sGame'); nextQ();
 }
 function dots() {
-  $('#dots').innerHTML = Array.from({ length: QN }, (_, i) => `<i class="${i < R.i ? (R.res[i] ? 'done' : 'miss') : i === R.i ? 'now' : ''}"></i>`).join('');
+  $('#dots').innerHTML = Array.from({ length: qn() }, (_, i) => `<i class="${i < R.i ? (R.res[i] ? 'done' : 'miss') : i === R.i ? 'now' : ''}"></i>`).join('');
 }
 function nextQ() {
   if (!R) return;
-  if (R.i >= QN) return endRound();
+  if (R.i >= qn()) return endRound();
   R.tries = 0; R.locked = false; dots();
   const el = $('#play'); el.innerHTML = '';
   ASK[R.id](R.level, el);
@@ -737,17 +768,17 @@ function near(n, k, min = 0, max = 99) {
 }
 function endRound() {
   const id = R.id, st = P.games[id], g = GAMES[id];
-  const stars = R.good >= 5 ? 3 : R.good >= 3 ? 2 : 1;
+  const Q = qn(), stars = R.good >= Q ? 3 : R.good >= Math.ceil(Q * .6) ? 2 : 1;
   P.stars += stars; P.ornaments++; P.rounds = (P.rounds || 0) + 1; st.rounds++;
   let up = false, down = false;
-  if (R.good >= 4 && st.level < g.max) { st.level++; up = true; }
-  else if (R.good <= 1 && st.level > 1) { st.level--; down = true; }
+  if (R.good >= Math.ceil(Q * .8) && st.level < g.max) { st.level++; up = true; }
+  else if (R.good <= Math.floor(Q * .25) && st.level > 1) { st.level--; down = true; }
   P.last = Date.now(); save();
   show('sResult');
   $('#resTitle').textContent = stars === 3 ? `Fantastique, ${NAME} ! 🌟` : stars === 2 ? `Très bien, ${NAME} ! ✨` : `Bravo d’avoir essayé, ${NAME} ! 💖`;
   const sp = $$('#resStars span'); sp.forEach(s => s.classList.remove('on'));
   sp.forEach((s, i) => { if (i < stars) setTimeout(() => { s.classList.add('on'); sfx.ding(); burstAt(s, 30); }, 400 + i * 450); });
-  let txt = `${R.good} bonne${R.good > 1 ? 's' : ''} réponse${R.good > 1 ? 's' : ''} du premier coup sur ${QN}. Une nouvelle boule brille dans ton sapin ! 🎄`;
+  let txt = `${R.good} bonne${R.good > 1 ? 's' : ''} réponse${R.good > 1 ? 's' : ''} du premier coup sur ${qn()}. Une nouvelle boule brille dans ton sapin ! 🎄`;
   if (up) txt += ` Et tu passes au niveau ${st.level} ! 🚀`;
   if (down) txt += ` On va s’entraîner un peu plus au niveau ${st.level}.`;
   $('#resText').textContent = txt;
@@ -794,6 +825,13 @@ ASK.calcul = (lv, el) => {
   else if (lv === 2) { a = rand(1, 9); b = rand(1, 10 - a); }
   else if (lv === 3) { if (Math.random() < .5) { a = rand(2, 9); b = rand(1, 10 - a); } else { op = '−'; a = rand(3, 10); b = rand(1, a - 1); } }
   else { if (Math.random() < .5) { a = rand(5, 15); b = rand(2, 20 - a); } else { op = '−'; a = rand(8, 20); b = rand(2, Math.min(9, a - 1)); } }
+  if (lv >= 3 && Math.random() < .3) {   // « + ou − ? » comme dans le cahier
+    const o = Math.random() < .5 ? '+' : '−', x = rand(3, 10), y = rand(1, o === '+' ? 9 : x - 1), z = o === '+' ? x + y : x - y;
+    el.innerHTML = `<div class="qtitle">Plus ou moins&nbsp;?</div><div class="eq">${x} <span class="word" style="display:inline-flex;font-size:1em"><span class="hole">?</span></span> ${y} = ${z}</div><div class="answers"></div>`;
+    choices(el.querySelector('.answers'), shuffle(['+', '−']), o);
+    say(`Plus ou moins, {n} ? ${x} quoi ${y} égale ${z} ?`, { speak: `Plus ou moins, {n} ? ${x}, ${y}, égale ${z}.` });
+    return;
+  }
   const res = op === '+' ? a + b : a - b;
   const grp = (k, gone = 0) => `<span class="grp">${Array.from({ length: k }, (_, i) => `<span class="${i >= k - gone ? 'gone' : ''}">${e}</span>`).join('')}</span>`;
   const vis = op === '+' ? `${grp(a)}<span class="op">+</span>${grp(b)}` : `${grp(a, b)}`;
@@ -910,6 +948,295 @@ ASK.mots = (lv, el) => {
     if (b.dataset.ok === '1') { const h = el.querySelector('.hole'); h.textContent = ok; h.style.animation = 'boing .5s'; h.style.color = 'var(--green)'; h.style.borderColor = 'var(--green)'; setTimeout(() => speak(word), 1300); }
   }); });
   say(`Quelle lettre manque dans « ${word} », {n} ?`, { speak: `Quelle lettre manque dans le mot ${word}, {n} ?` });
+};
+
+/* =========================================================
+   MOTEUR « SILLON MAGIQUE » (écriture dans un sillon en 3D)
+   ========================================================= */
+const SVGNS = 'http://www.w3.org/2000/svg';
+const SAMPLER = (() => { const s = document.createElementNS(SVGNS, 'svg'); s.setAttribute('width', 0); s.setAttribute('height', 0); s.style.position = 'absolute'; s.style.visibility = 'hidden'; document.body.append(s); return s; })();
+function pathPts(d, step = 2.2) {
+  const p = document.createElementNS(SVGNS, 'path'); p.setAttribute('d', d); SAMPLER.append(p);
+  const L = p.getTotalLength(), n = Math.max(2, Math.ceil(L / step)), pts = [];
+  for (let i = 0; i <= n; i++) { const q = p.getPointAtLength(L * i / n); pts.push({ x: q.x, y: q.y }); }
+  p.remove(); return pts;
+}
+const strokesOf = d => [].concat(d).flatMap(x => x.split(/(?=M)/)).map(x => pathPts(x.trim()));
+
+// Stylo : couleur (arc-en-ciel) + taille
+function pen() { if (!P.pen) P.pen = { hue: 320, size: 2, rainbow: false }; return P.pen; }
+const PEN_SIZES = [.5, .72, .92];
+function penColors(ctx, W, H) {
+  const p = pen(); const g = ctx.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, `hsl(${p.hue},95%,66%)`); g.addColorStop(1, `hsl(${(p.hue + 28) % 360},85%,48%)`); return g;
+}
+function penBar(el, onChange) {
+  const bar = document.createElement('div'); bar.className = 'penbar';
+  bar.innerHTML = `<div class="rainbow" title="Couleur"><i class="knob"></i></div><button class="rb" title="Arc-en-ciel">🌈</button>
+    <div class="sizes">${[0, 1, 2].map(i => `<button data-s="${i}" title="Taille"><i style="width:${10 + i * 9}px;height:${10 + i * 9}px"></i></button>`).join('')}</div>`;
+  el.append(bar);
+  const rb = bar.querySelector('.rainbow'), knob = rb.querySelector('.knob');
+  const sync = () => { const p = pen(); knob.style.left = (p.hue / 360 * 100) + '%'; knob.style.background = `hsl(${p.hue},95%,60%)`;
+    bar.querySelector('.rb').classList.toggle('on', p.rainbow); rb.classList.toggle('off', p.rainbow);
+    bar.querySelectorAll('.sizes button').forEach(b => { b.classList.toggle('on', +b.dataset.s === p.size); b.querySelector('i').style.background = p.rainbow ? 'conic-gradient(red,orange,yellow,lime,cyan,blue,magenta,red)' : `hsl(${p.hue},95%,60%)`; }); };
+  const setHue = e => { const r = rb.getBoundingClientRect(); pen().hue = Math.round(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)) * 359); pen().rainbow = false; sync(); onChange && onChange(); };
+  let drag = false;
+  rb.addEventListener('pointerdown', e => { drag = true; rb.setPointerCapture(e.pointerId); setHue(e); sfx.tap(); });
+  rb.addEventListener('pointermove', e => { if (drag) setHue(e); });
+  rb.addEventListener('pointerup', () => { drag = false; save(); });
+  bar.querySelector('.rb').onclick = () => { pen().rainbow = !pen().rainbow; sfx.sparkle(); sync(); save(); };
+  bar.querySelectorAll('.sizes button').forEach(b => b.onclick = () => { pen().size = +b.dataset.s; sfx.tap(); sync(); save(); });
+  sync();
+}
+
+function makeCanvas(el, bw, bh, maxW = 560) {
+  const wrap = document.createElement('div'); wrap.className = 'boardwrap'; el.append(wrap);
+  const avail = Math.min(maxW, (el.clientWidth || maxW) - 4, innerWidth - 44);
+  const maxH = Math.max(300, innerHeight - 360);
+  const s = Math.min(avail / bw, maxH / bh), W = Math.round(bw * s), H = Math.round(bh * s);
+  const cv = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1);
+  cv.width = W * d; cv.height = H * d; cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.className = 'board';
+  const ctx = cv.getContext('2d'); ctx.setTransform(d, 0, 0, d, 0, 0); wrap.append(cv);
+  return { cv, ctx, s, W, H };
+}
+function polyline(ctx, pts, w, col, dx = 0, dy = 0) {
+  if (!pts.length) return; ctx.beginPath(); ctx.moveTo(pts[0].x + dx, pts[0].y + dy);
+  if (pts.length === 1) ctx.lineTo(pts[0].x + dx + .01, pts[0].y + dy);
+  for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x + dx, pts[i].y + dy);
+  ctx.lineWidth = w; ctx.strokeStyle = col; ctx.stroke();
+}
+// Le sillon : lèvre claire, ombre, paroi, fond — dessinés par couches pour des jonctions propres
+function drawGrooves(ctx, lines, G) {
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  const L = [[G + 10, 'rgba(255,255,255,.98)', 2.6, 2.6], [G + 10, 'rgba(110,50,160,.30)', -2.4, -2.4], [G + 3, '#d9c6ee', 0, 0],
+             [G - 2, '#c7aee3', -1.8, -1.8], [G - 7, '#ece2f8', 2, 2], [G * .26, 'rgba(255,255,255,.35)', G * .18, G * .18]];
+  for (const [w, c, dx, dy] of L) for (const l of lines) polyline(ctx, l, w, c, dx, dy);
+}
+// L'encre gel, brillante et pailletée
+function drawInk(ctx, runs, w, fill, W, H) {
+  const rainbow = fill === 'rainbow';
+  for (const r of runs) {
+    polyline(ctx, r, w + 2, 'rgba(70,10,60,.28)', 1.4, 2);
+    if (rainbow) for (let i = 1; i < r.length; i++) polyline(ctx, [r[i - 1], r[i]], w, `hsl(${(r[i].k ?? i) * 5 % 360},92%,60%)`);
+    else polyline(ctx, r, w, fill);
+    polyline(ctx, r, Math.max(2, w * .3), 'rgba(255,255,255,.55)', -w * .16, -w * .16);
+    for (let i = 0; i < r.length; i += 3) { const a = ((r[i].k ?? i) * 37 % 10) / 10; ctx.fillStyle = `rgba(255,255,255,${.25 + a * .6})`; const o = ((i * 13) % 7 - 3) * w * .06; ctx.fillRect(r[i].x + o, r[i].y - o, 2, 2); }
+  }
+}
+function runsOf(st) { const out = []; let cur = null; st.forEach((p, i) => { if (p.c) { if (!cur) out.push(cur = []); cur.push(Object.assign({ k: i }, p)); } else cur = null; }); return out; }
+
+// Bruit de crayon qui glisse dans le sillon
+let scratch = null;
+function scratchStart() {
+  if (!+S.sfx) return; const c = ac(); if (!c || scratch) return;
+  const len = c.sampleRate, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
+  const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = .9;
+  const g = c.createGain(); g.gain.value = 0; src.connect(bp); bp.connect(g); g.connect(c.destination); src.start();
+  scratch = { g, bp };
+}
+function scratchLevel(v) { if (scratch && AC) scratch.g.gain.setTargetAtTime(+S.sfx ? v : 0, AC.currentTime, .03); }
+
+/* Tableau de traçage.
+   cfg: box [w,h], strokes [[{x,y}]], pre [[{x,y}]] (déjà dessiné), mode 'groove' | 'free',
+        guides [y...], axis x, gw (largeur du sillon), onDone() */
+function TraceBoard(el, cfg) {
+  penBar(el);
+  const { cv, ctx, s, W, H } = makeCanvas(el, cfg.box[0], cfg.box[1]);
+  const G = Math.max(24, Math.min(56, (cfg.gw || 13) * s));
+  const T = cfg.strokes.map(st => st.map(p => ({ x: p.x * s, y: p.y * s, c: false })));
+  const PRE = (cfg.pre || []).map(st => st.map(p => ({ x: p.x * s, y: p.y * s, c: true })));
+  const tol = G * .95, total = T.reduce((a, st) => a + st.length, 0);
+  let si = 0, pi = -1, down = false, nib = null, last = null, done = false, lastNote = 0, free = [];
+  const cov = () => T.reduce((a, st) => a + st.filter(p => p.c).length, 0) / total;
+  function near(st, a, b, x, y, t) { let best = -1, bd = t * t; for (let i = Math.max(0, a); i <= Math.min(st.length - 1, b); i++) { const d = (st[i].x - x) ** 2 + (st[i].y - y) ** 2; if (d < bd) { bd = d; best = i; } } return best; }
+  function note() { const f = cov(); if (f - lastNote >= .08) { lastNote = f; tone(620 + f * 900, 0, .14, 'sine', .035); } }
+  function screen(p) { const r = cv.getBoundingClientRect(); return [r.left + p.x * r.width / W, r.top + p.y * r.height / H]; }
+  function step(x, y) {
+    if (done) return;
+    if (cfg.mode === 'free') {
+      nib = { x, y }; let hit = false;
+      for (const st of T) for (const p of st) if (!p.c && (p.x - x) ** 2 + (p.y - y) ** 2 < (tol * 1.15) ** 2) { p.c = true; hit = true; }
+      if (hit) note();
+      if (cov() >= .86) finish();
+      return;
+    }
+    const st = T[si];
+    const j = pi < 0 ? near(st, 0, Math.min(7, st.length - 1), x, y, tol * 1.2) : near(st, pi - 6, pi + 14, x, y, tol * 1.25);
+    if (j < 0) { nib = { x, y, off: true }; return; }
+    if (j > pi) { for (let k = Math.max(0, pi + 1); k <= j; k++) st[k].c = true; pi = j; note(); }
+    nib = { x: st[Math.max(pi, 0)].x, y: st[Math.max(pi, 0)].y };   // le stylo est « aimanté » dans le sillon
+    if (pi >= st.length - 2) {
+      st.forEach(p => p.c = true); sfx.ding(); const [bx, by] = screen(st[st.length - 1]); burst(bx, by, 30);
+      si++; pi = -1; if (si >= T.length) finish();
+    }
+  }
+  function finish() { if (done) return; done = true; down = false; nib = null; scratchLevel(0); const r = cv.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 90); cfg.onDone && cfg.onDone(); }
+  function pos(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
+  cv.addEventListener('pointerdown', e => { if (done) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} down = true; const p = pos(e); last = p; if (cfg.mode === 'free') free.push([p]); scratchStart(); step(p.x, p.y); });
+  cv.addEventListener('pointermove', e => {
+    if (!down || done) return; e.preventDefault();
+    const p = pos(e), dist = Math.hypot(p.x - last.x, p.y - last.y), n = Math.max(1, Math.ceil(dist / 3));
+    for (let i = 1; i <= n; i++) step(last.x + (p.x - last.x) * i / n, last.y + (p.y - last.y) * i / n);
+    if (cfg.mode === 'free' && free.length) free[free.length - 1].push(p);
+    last = p; scratchLevel(nib && !nib.off ? Math.min(.05, .006 * dist) : 0);
+    if (nib && !nib.off) { const [nx, ny] = screen(nib); addP(nx, ny, 1, .3); }
+  });
+  const up = () => { down = false; nib = null; scratchLevel(0); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
+  const preFill = ctx.createLinearGradient(0, 0, W, H); preFill.addColorStop(0, '#5eead4'); preFill.addColorStop(1, '#8b5cf6');
+  function draw(t) {
+    if (!cv.isConnected) { scratchLevel(0); return; }
+    ctx.clearRect(0, 0, W, H);
+    ctx.setLineDash([8, 8]); ctx.lineCap = 'butt';
+    (cfg.guides || []).forEach((gy, i) => polyline(ctx, [{ x: 6, y: gy * s }, { x: W - 6, y: gy * s }], 2, i === 2 ? 'rgba(236,72,153,.35)' : 'rgba(168,85,247,.22)'));
+    if (cfg.axis != null) polyline(ctx, [{ x: cfg.axis * s, y: 6 }, { x: cfg.axis * s, y: H - 6 }], 3, 'rgba(14,165,233,.55)');
+    ctx.setLineDash([]);
+    drawGrooves(ctx, cfg.mode === 'free' ? PRE : [...PRE, ...T], G);
+    const w = cfg.mode === 'free' ? G * .55 : G * PEN_SIZES[pen().size];
+    if (PRE.length) drawInk(ctx, PRE, G * .72, preFill, W, H);
+    const fill = pen().rainbow ? 'rainbow' : penColors(ctx, W, H);
+    if (cfg.mode === 'free') {
+      for (const st of T) for (let i = 0; i < st.length; i += 4) { ctx.beginPath(); ctx.arc(st[i].x, st[i].y, st[i].c ? G * .14 : G * .11, 0, 7); ctx.fillStyle = st[i].c ? '#fbbf24' : 'rgba(124,58,237,.35)'; ctx.fill(); }
+      drawInk(ctx, free.map(f => f.map((p, i) => ({ x: p.x, y: p.y, k: i }))), w * PEN_SIZES[pen().size] / .72, fill, W, H);
+    } else for (const st of T) drawInk(ctx, runsOf(st), w, fill, W, H);
+    if (!done && cfg.mode !== 'free' && T[si] && pi < 0) {   // point de départ vert qui pulse + flèche
+      const st = T[si], a = st[0], b = st[Math.min(8, st.length - 1)], pr = G * .42 * (1 + .12 * Math.sin(t / 180));
+      ctx.beginPath(); ctx.arc(a.x, a.y, pr + 4, 0, 7); ctx.fillStyle = 'rgba(34,197,94,.25)'; ctx.fill();
+      ctx.beginPath(); ctx.arc(a.x, a.y, pr, 0, 7); ctx.fillStyle = '#22c55e'; ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = `800 ${G * .5}px Lexend, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(si + 1, a.x, a.y + 1);
+      const ang = Math.atan2(b.y - a.y, b.x - a.x), ax = a.x + Math.cos(ang) * G * 1.05, ay = a.y + Math.sin(ang) * G * 1.05;
+      ctx.save(); ctx.translate(ax, ay); ctx.rotate(ang); ctx.beginPath(); ctx.moveTo(G * .3, 0); ctx.lineTo(-G * .15, -G * .22); ctx.lineTo(-G * .15, G * .22); ctx.closePath(); ctx.fillStyle = '#16a34a'; ctx.fill(); ctx.restore();
+    }
+    if (nib) { // la pointe du stylo magique
+      const g = ctx.createRadialGradient(nib.x - 3, nib.y - 3, 1, nib.x, nib.y, G * .45);
+      const col = pen().rainbow ? `hsl(${(t / 5) % 360},95%,62%)` : `hsl(${pen().hue},95%,62%)`;
+      g.addColorStop(0, '#fff'); g.addColorStop(.45, col); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.beginPath(); ctx.arc(nib.x, nib.y, G * .45, 0, 7); ctx.fillStyle = nib.off ? 'rgba(148,163,184,.4)' : g; ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+  window.__tb = { T, cv, W, H };
+  requestAnimationFrame(draw);
+}
+
+/* ----- Les tracés (boîte 100 × 165 : ligne du haut 20, milieu 60, ligne de base 120) ----- */
+const GLYPH = {
+  '0': 'M50 20 C26 20 20 52 20 70 C20 98 32 120 50 120 C68 120 80 98 80 70 C80 44 72 20 50 20',
+  '1': 'M30 42 L56 20 L56 120',
+  '2': 'M24 44 C24 28 38 20 50 20 C68 20 80 32 78 50 C76 70 44 94 22 120 L82 120',
+  '3': 'M24 30 C38 14 78 16 76 44 C74 64 56 68 44 68 C62 68 82 74 80 96 C78 126 32 126 20 106',
+  '4': 'M62 20 L20 90 L84 90 M66 52 L66 120',
+  '5': 'M74 20 L32 20 L27 64 C44 52 82 56 80 90 C78 122 36 126 22 106',
+  '6': 'M74 26 C56 14 22 30 22 76 C22 108 36 120 52 120 C70 120 80 106 80 90 C80 70 66 62 52 62 C36 62 24 72 22 86',
+  '7': 'M20 22 L80 22 L40 120',
+  '8': 'M50 68 C26 60 26 22 50 22 C74 22 74 60 50 68 C22 76 22 120 50 120 C78 120 78 76 50 68',
+  '9': 'M78 48 C78 30 66 22 50 22 C32 22 22 34 22 48 C22 64 34 74 50 74 C66 74 78 64 78 48 L78 120',
+  a: 'M74 72 C68 62 58 60 48 60 C30 60 22 76 22 92 C22 110 34 120 48 120 C62 120 72 108 74 94 M74 60 L74 120',
+  b: 'M28 20 L28 120 M28 92 C28 72 40 60 55 60 C72 60 80 76 80 90 C80 108 70 120 55 120 C40 120 28 110 28 92',
+  c: 'M74 70 C68 62 58 60 50 60 C32 60 22 76 22 90 C22 108 34 120 50 120 C60 120 70 116 76 108',
+  d: 'M72 90 C72 72 62 60 48 60 C30 60 22 76 22 90 C22 108 32 120 48 120 C62 120 72 108 72 90 M72 20 L72 120',
+  e: 'M24 90 L76 90 C76 72 64 60 50 60 C32 60 22 76 22 90 C22 108 34 120 50 120 C62 120 70 115 76 106',
+  i: 'M50 62 L50 120 M50 36 L50 44',
+  l: 'M50 20 L50 120',
+  m: 'M20 60 L20 120 M20 82 C20 66 30 60 38 60 C46 60 50 68 50 80 L50 120 M50 82 C50 66 60 60 68 60 C76 60 80 68 80 80 L80 120',
+  n: 'M26 60 L26 120 M26 82 C26 68 36 60 48 60 C62 60 74 66 74 82 L74 120',
+  o: 'M50 60 C32 60 22 76 22 90 C22 108 34 120 50 120 C66 120 78 108 78 90 C78 74 68 60 50 60',
+  p: 'M28 60 L28 155 M28 90 C28 70 40 60 55 60 C72 60 80 75 80 90 C80 108 70 120 55 120 C40 120 28 108 28 90',
+  q: 'M72 90 C72 72 62 60 48 60 C30 60 22 76 22 90 C22 108 32 120 48 120 C62 120 72 108 72 90 M72 60 L72 155',
+  s: 'M72 68 C64 58 30 56 28 74 C26 92 74 86 74 104 C74 124 36 126 24 112',
+  t: 'M46 28 L46 108 C46 118 54 122 64 118 M28 62 L66 62',
+  u: 'M26 60 L26 98 C26 112 36 120 48 120 C62 120 74 112 74 98 M74 60 L74 120',
+};
+const LNAME = { a: 'a', b: 'bé', c: 'cé', d: 'dé', e: 'e', i: 'i', l: 'èl', m: 'èmme', n: 'ènne', o: 'o', p: 'pé', q: 'ku', s: 'èsse', t: 'té', u: 'u' };
+const LWORD = { a: ['👼', 'ange'], b: ['🍬', 'bonbon'], c: ['🎁', 'cadeau'], d: ['🦃', 'dinde'], e: ['🧝', 'elfe'], i: ['🏝️', 'île'], l: ['🌙', 'lune'], m: ['🧤', 'mitaine'],
+  n: ['❄️', 'neige'], o: ['🧸', 'ours'], p: ['🎅', 'père Noël'], q: ['4️⃣', 'quatre'], s: ['🎄', 'sapin'], t: ['🛷', 'traîneau'], u: ['🦄', 'licorne'] };
+LWORD.u = ['🌌', 'univers'];
+function freshOf(list) { const a = list.filter(x => !R.used.includes(x)); const v = pick(a.length ? a : list); R.used.push(v); return v; }
+function traceDone(word) { const pr = pick(PRAISE); say(pr, { mood: 'joy', speak: `${word} ! ${pr}` }); sfx.good(); answered(); }
+
+/* 6. Chiffres magiques */
+ASK.chiffres = (lv, el) => {
+  const ch = freshOf(lv === 1 ? [...'01234'] : lv === 2 ? [...'56789'] : [...'0123456789']);
+  const [e] = pick(ITEMS.slice(0, 8));
+  el.innerHTML = `<div class="qtitle">Trace le chiffre <span class="hl">${ch}</span></div><div class="mini">${+ch ? e.repeat(+ch) : 'zéro 🫧'}</div>`;
+  TraceBoard(el, { box: [100, 140], strokes: strokesOf(GLYPH[ch]), guides: [20, 70, 120], onDone: () => traceDone(ch) });
+  say(R.i === 0 ? `Trace le ${ch} dans le sillon magique, {n}. Pars du point vert et suis la flèche !` : `Maintenant, trace le ${ch} !`);
+};
+/* 7. Lettres magiques */
+ASK.ecrire = (lv, el) => {
+  const ch = freshOf(lv === 1 ? [...'lioce'] : lv === 2 ? [...'aunmts'] : [...'bdpq']);
+  const [e, w] = LWORD[ch];
+  el.innerHTML = `<div class="qtitle">Trace la lettre <span class="hl">${ch}</span> <span style="font-weight:600">comme ${e} ${w}</span></div>`;
+  TraceBoard(el, { box: [100, 165], strokes: strokesOf(GLYPH[ch]), guides: [20, 60, 120, 155], onDone: () => traceDone(`${LNAME[ch]}, comme ${w}`) });
+  say(`Trace la lettre « ${ch} » comme ${w}, {n}. Pars du point vert !`, { speak: `Trace la lettre ${LNAME[ch]}, comme ${w}, {n}. Pars du point vert !` });
+};
+/* 8. Dessin miroir */
+const MIRROR = [
+  ['du sapin', '🎄', ['M50 10 L28 48 L40 48 L20 84 L34 84 L12 122 L44 122 L44 146 L50 146']],
+  ['de l’étoile', '⭐', ['M50 14 L39 55 L6 58 L32 82 L22 124 L50 102']],
+  ['du cœur', '❤️', ['M50 50 C46 30 18 22 12 50 C8 78 36 100 50 128']],
+  ['de la cloche', '🔔', ['M50 22 C32 22 28 42 28 64 C28 90 22 104 12 116 L50 116', 'M50 116 C42 118 42 132 50 134']],
+  ['du bonhomme de neige', '⛄', ['M50 22 C38 22 32 32 32 44 C32 56 40 64 50 64', 'M50 64 C34 68 22 84 22 104 C22 128 36 144 50 144']],
+  ['du papillon', '🦋', ['M50 44 C34 16 6 24 14 58 C18 74 38 76 50 72', 'M50 72 C36 80 20 100 30 116 C38 124 48 108 50 94']],
+  ['du cadeau', '🎁', ['M50 56 L14 56 L14 140 L50 140', 'M14 86 L50 86', 'M50 56 C42 34 20 36 28 50 C32 56 44 56 50 56']],
+];
+ASK.miroir = (lv, el) => {
+  const [nm, e, ds] = freshOf(MIRROR);
+  const left = strokesOf(ds), right = left.map(st => st.map(p => ({ x: 100 - p.x, y: p.y })));
+  el.innerHTML = `<div class="qtitle">Dessine l’autre moitié ${nm} ${e}</div>`;
+  TraceBoard(el, { box: [100, 160], pre: left, strokes: right, mode: lv === 1 ? 'groove' : 'free', axis: 50, gw: 10, onDone: () => traceDone('Magnifique') });
+  say(lv === 1 ? `Comme dans un miroir, {n} ! Trace l’autre moitié ${nm} dans le sillon.` : `Comme dans un miroir ! Dessine l’autre moitié ${nm} en passant sur les petits points.`);
+};
+/* 9. Labyrinthe */
+ASK.laby = (lv, el) => {
+  const n = [4, 6, 8][lv - 1] || 4, N = n * n, conn = Array.from({ length: N }, () => new Set()), seen = new Set([0]), stack = [0];
+  while (stack.length) {
+    const c = stack[stack.length - 1], r = Math.floor(c / n), k = c % n;
+    const nb = [[r - 1, k], [r + 1, k], [r, k - 1], [r, k + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < n && b < n).map(([a, b]) => a * n + b).filter(x => !seen.has(x));
+    if (!nb.length) { stack.pop(); continue; }
+    const x = pick(nb); conn[c].add(x); conn[x].add(c); seen.add(x); stack.push(x);
+  }
+  el.innerHTML = `<div class="qtitle">Aide Abby 🐶 à trouver son cadeau 🎁&nbsp;!</div>`;
+  penBar(el);
+  const { cv, ctx, W } = makeCanvas(el, 100, 100, 600), cs = W / n, G = cs * .5;
+  const ctr = i => ({ x: (i % n + .5) * cs, y: (Math.floor(i / n) + .5) * cs });
+  const edges = [];   // couloirs fusionnés en lignes droites : sillons sans bosses aux jonctions
+  for (let r = 0; r < n; r++) for (let k = 0; k < n - 1;) { const a = r * n + k; let e = k; while (e < n - 1 && conn[r * n + e].has(r * n + e + 1)) e++; if (e > k) edges.push([ctr(a), ctr(r * n + e)]); k = Math.max(e, k + 1); }
+  for (let k = 0; k < n; k++) for (let r = 0; r < n - 1;) { let e = r; while (e < n - 1 && conn[e * n + k].has((e + 1) * n + k)) e++; if (e > r) edges.push([ctr(r * n + k), ctr(e * n + k)]); r = Math.max(e, r + 1); }
+  const path = [0], goal = N - 1; let down = false, done = false, last = null;
+  window.__maze = { conn, n, cv, W };
+  function cellAt(x, y) { const k = Math.floor(x / cs), r = Math.floor(y / cs); return k < 0 || r < 0 || k >= n || r >= n ? -1 : r * n + k; }
+  function step(x, y) {
+    const c = cellAt(x, y), top = path[path.length - 1]; if (c < 0 || c === top) return;
+    if (path.length > 1 && c === path[path.length - 2]) { path.pop(); return; }
+    if (conn[top].has(c)) { path.push(c); tone(700 + path.length * 25, 0, .1, 'sine', .04); if (c === goal) win(); }
+  }
+  function win() {
+    done = true; down = false; scratchLevel(0); const r = cv.getBoundingClientRect(); burst(r.left + r.width - cs / 2, r.top + r.height - cs / 2, 100);
+    abbyBusy = false; abbyPop('Wouf ! Merci {n}, tu m’as trouvé mon cadeau !'); traceDone('Bravo');
+  }
+  const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * W / r.height }; };
+  cv.addEventListener('pointerdown', e => { if (done) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} down = true; last = pos(e); scratchStart(); step(last.x, last.y); });
+  cv.addEventListener('pointermove', e => {
+    if (!down || done) return; e.preventDefault(); const p = pos(e), d = Math.hypot(p.x - last.x, p.y - last.y), m = Math.max(1, Math.ceil(d / (cs / 4)));
+    for (let i = 1; i <= m && !done; i++) step(last.x + (p.x - last.x) * i / m, last.y + (p.y - last.y) * i / m);
+    last = p; scratchLevel(Math.min(.05, .006 * d));
+  });
+  const up = () => { down = false; scratchLevel(0); }; cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  function draw(t) {
+    if (!cv.isConnected) { scratchLevel(0); return; }
+    ctx.clearRect(0, 0, W, W); drawGrooves(ctx, edges, G);
+    const fill = pen().rainbow ? 'rainbow' : penColors(ctx, W, W);
+    drawInk(ctx, [path.map((c, i) => Object.assign({ k: i * 4 }, ctr(c)))], G * PEN_SIZES[pen().size], fill, W, W);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000';
+    const g = ctr(goal); ctx.font = `${cs * .62 * (1 + .08 * Math.sin(t / 200))}px serif`; ctx.fillText('🎁', g.x, g.y);
+    const a = ctr(path[path.length - 1]); ctx.font = `${cs * .7}px serif`; ctx.fillText('🐶', a.x, a.y - (done ? 0 : 2 * Math.abs(Math.sin(t / 160))));
+    requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+  say(R.i === 0 ? 'Abby a perdu son cadeau ! Glisse ton doigt dans le sillon pour l’aider, {n}.' : 'Encore un labyrinthe ! Aide Abby à trouver son cadeau.');
 };
 
 /* =========================================================
