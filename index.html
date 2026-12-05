@@ -6,6 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#c77dff">
 <meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>La Magie de Pluuume</title>
 <link rel="preconnect" href="https://translate.google.com">
 <link rel="preconnect" href="https://texttospeech.googleapis.com">
@@ -83,6 +86,15 @@ canvas.board{touch-action:none;border-radius:26px;background:linear-gradient(160
 .parts{width:min(340px,80vw);height:auto;display:block;filter:drop-shadow(0 6px 6px rgba(76,29,149,.15))}
 .parts .part{cursor:pointer;transition:filter .15s}.parts .part:active{filter:brightness(1.1)}
 .ans.pic{height:auto;padding:10px;min-width:0}.ans.pic .parts{width:min(180px,26vw)}
+#exitBtn{position:fixed;top:12px;right:78px;z-index:65;width:56px;height:56px;border-radius:18px;border:none;background:#fff;color:#e11d48;cursor:pointer;
+  display:grid;place-items:center;box-shadow:0 5px 0 rgba(225,29,72,.35),0 8px 16px rgba(0,0,0,.15);transition:transform .15s,background .15s}
+#exitBtn:active{transform:translateY(3px)}
+#exitBtn.arm{background:#e11d48;color:#fff;animation:boing .4s}
+#byeScreen{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:linear-gradient(180deg,#ff8cc6,#c77dff 60%,#8b6cff);padding:20px}
+#byeScreen.on{display:grid;animation:pop .4s ease}
+.byeCard{background:var(--cream);border-radius:36px;padding:26px 34px;text-align:center;box-shadow:0 10px 0 rgba(124,58,237,.35),0 20px 40px rgba(76,29,149,.3);max-width:520px}
+.byeCard h1{color:var(--pink);text-shadow:none;margin:.1em 0}
+.byePl{width:170px;height:auto;animation:float 3s ease-in-out infinite}
 #fsBtn{position:fixed;top:12px;right:12px;z-index:65;width:56px;height:56px;border-radius:18px;border:none;background:#fff;color:var(--purple);cursor:pointer;
   display:grid;place-items:center;box-shadow:0 5px 0 rgba(124,58,237,.45),0 8px 16px rgba(0,0,0,.15)}
 #fsBtn:active{transform:translateY(3px)}
@@ -383,6 +395,8 @@ footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
     </g>
   </svg>
 </button>
+<button id="exitBtn" title="Quitter" aria-label="Quitter"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v8"/><path d="M6.4 6.6a8 8 0 1 0 11.2 0"/></svg></button>
+<div id="byeScreen"><div class="byeCard"><img src="Pluuume.png" alt="Pluuume" class="byePl"><h1>À bientôt&nbsp;! 👋</h1><p id="byeTxt"></p><button class="btn" id="byeBack">Rejouer 🎄</button></div></div>
 <button id="fsBtn" title="Plein écran" aria-label="Plein écran"><svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" style="display:none"/></svg></button>
 <canvas id="dust"></canvas>
 
@@ -2044,7 +2058,7 @@ updateBox(); setInterval(updateBox, 60000);
 /* La boîte se pose toujours dans un espace libre, et se déplace au fil du jeu */
 const MB = { x: null, y: null, s: 1 };
 function mbObstacles(extra = '#fairy', skip) {
-  const sel = extra + ', ' + '.screen.on h1, .screen.on h2, .screen.on .iconbtn, .screen.on .dots, .screen.on .card, .screen.on .gtile, .screen.on h3.sec, .screen.on .btn, .screen.on .chip, .screen.on #treeWrap svg, .screen.on .bigstats > div, .screen.on footer, #bubble:not(.fade):not(:empty), #fsBtn:not(.hide), #abby.in, #abbyBub.on, .modal.on .card';
+  const sel = extra + ', ' + '.screen.on h1, .screen.on h2, .screen.on .iconbtn, .screen.on .dots, .screen.on .card, .screen.on .gtile, .screen.on h3.sec, .screen.on .btn, .screen.on .chip, .screen.on #treeWrap svg, .screen.on .bigstats > div, .screen.on footer, #bubble:not(.fade):not(:empty), #fsBtn:not(.hide), #exitBtn, #abby.in, #abbyBub.on, .modal.on .card';
   return [...document.querySelectorAll(sel)].filter(e => e !== skip).map(e => e.getBoundingClientRect()).filter(r => r.width && r.height && r.bottom > 0 && r.top < innerHeight)
     .map(r => ({ l: r.left - 10, t: r.top - 10, r: r.right + 10, b: r.bottom + 10 }));
 }
@@ -2082,7 +2096,7 @@ function plSet(x, y, z, rot, flip, peek) {
 function plVisible(x, y, z) { return { l: Math.max(0, x), t: Math.max(0, y), r: Math.min(innerWidth, x + z), b: Math.min(innerHeight, y + z) }; }
 const PL_SEL = '#magicBox, .screen.on h1, .screen.on .iconbtn, .screen.on .dots, .screen.on .gtile, .screen.on h3.sec, .screen.on .btn, .screen.on .chip, .screen.on footer, .screen.on #treeWrap svg, .screen.on .bigstats > div, .screen.on .stat, .screen.on .countdown,'
   + ' #sWelcome.on .card > *, #sResult.on .card > *, #play .qtitle, #play .penbar > *, #play canvas, #play .ans, #play .tile, #play .slot, #play .letter, #play .target, #play .pic, #play svg.parts, #play .eq, #play .vis, #play .thing, #play .word, #play .listen, #play .mini, #play .pvcol, #play .pad, #play .pvexp,'
-  + ' #bubble:not(.fade):not(:empty), #fsBtn:not(.hide), #abby.in, .modal.on .card';
+  + ' #bubble:not(.fade):not(:empty), #fsBtn:not(.hide), #exitBtn, #abby.in, .modal.on .card';
 function plObstacles(f) {
   return [...document.querySelectorAll(PL_SEL)].filter(e => e !== f && !f.contains(e)).map(e => e.getBoundingClientRect()).filter(r => r.width && r.height && r.bottom > 0 && r.top < innerHeight)
     .map(r => ({ l: r.left - 8, t: r.top - 8, r: r.right + 8, b: r.bottom + 8 }));
@@ -2117,6 +2131,25 @@ let mbT = null; const mbSoon = (move, ms = 90) => { clearTimeout(mbT); mbT = set
 addEventListener('resize', () => mbSoon(false, 200));
 addEventListener('scroll', () => mbSoon(false, 120), { passive: true });
 setTimeout(() => placeBox(false), 300);
+
+/* ---------------- Bouton Quitter ---------------- */
+let exitArm = false, exitT = null;
+$('#exitBtn').onclick = () => {
+  if (!exitArm) {   // deux touches pour quitter (pas de sortie par accident)
+    exitArm = true; $('#exitBtn').classList.add('arm'); sfx.tap();
+    speak(fmt('Tu veux partir, {n} ? Touche encore le bouton rouge.'));
+    clearTimeout(exitT); exitT = setTimeout(() => { exitArm = false; $('#exitBtn').classList.remove('arm'); }, 4000);
+    return;
+  }
+  exitArm = false; $('#exitBtn').classList.remove('arm');
+  save(); setMusic(false); sfx.fanfare();
+  speak(fmt('Au revoir {n} ! À bientôt pour d’autres jeux magiques !'));
+  $('#byeTxt').textContent = NAME ? `Bravo pour aujourd’hui, ${NAME} ! Ton sapin t’attend.` : 'Reviens vite jouer avec Pluuume !';
+  $('#byeScreen').classList.add('on');
+  try { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (_) {}
+  setTimeout(() => { try { window.close(); } catch (_) {} }, 2600);   // ferme la fenêtre si le navigateur le permet (app installée)
+};
+$('#byeBack').onclick = () => { $('#byeScreen').classList.remove('on'); goFull(); if (P) menu(); };
 
 /* ---------------- Démarrage ---------------- */
 renderKnown();
