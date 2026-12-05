@@ -767,7 +767,7 @@ async function cloudAudio(text, ssml) {
   while (cloudVoiceIdx < CLOUD_VOICES.length) {
     const r = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key=' + encodeURIComponent(S.gkey.trim()), {
       method: 'POST', referrerPolicy: 'strict-origin-when-cross-origin', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ input: ssml ? { ssml } : { text }, voice: { languageCode: 'fr-CA', name: CLOUD_VOICES[cloudVoiceIdx] }, audioConfig: { audioEncoding: 'MP3', speakingRate: +S.slow ? .82 : 1.0, pitch: 2 } }) });
+      body: JSON.stringify({ input: ssml ? { ssml } : { text }, voice: { languageCode: 'fr-CA', name: CLOUD_VOICES[cloudVoiceIdx] }, audioConfig: { audioEncoding: 'MP3', speakingRate: +S.slow ? .72 : .86, pitch: 2 } }) });
     if (r.ok) { const j = await r.json(); const url = 'data:audio/mpeg;base64,' + j.audioContent; if (cloudCache.size > 300) cloudCache.clear(); cloudCache.set(key, url); return url; }
     const msg = await r.text().catch(() => '');
     if (r.status === 400 && /voice|name/i.test(msg)) { cloudVoiceIdx++; continue; }   // voix pas offerte : on essaie la suivante
@@ -818,7 +818,7 @@ function speakFree(text, who, stretch) {
   const t = clean(text); if (!t) { finishPart(); return; }
   if (+S.gvoice && gFail < 3 && navigator.onLine !== false) {
     try { speechSynthesis.cancel(); } catch (_) {}
-    GA.pause(); gWho = who; gRate = stretch ? .62 : (+S.slow ? .85 : 1.0); gQueue = gChunks(t); gNext(); return;
+    GA.pause(); gWho = who; gRate = stretch ? .62 : (+S.slow ? .72 : .86); gQueue = gChunks(t); gNext(); return;
   }
   synthSpeak(text, who, stretch);
 }
@@ -829,7 +829,7 @@ function synthSpeak(text, who, stretch) {
   setTimeout(() => {
     const u = new SpeechSynthesisUtterance(clean(text));
     u.lang = VOICE ? VOICE.lang : 'fr-CA'; if (VOICE) u.voice = VOICE;
-    u.rate = stretch ? .5 : (+S.slow ? .88 : 1.02); u.pitch = who === 'abby' ? .95 : 1.05;
+    u.rate = stretch ? .5 : (+S.slow ? .74 : .88); u.pitch = who === 'abby' ? .95 : 1.05;
     u.onstart = () => $('#fairy').classList.add('talk');
     u.onend = u.onerror = () => { $('#fairy').classList.remove('talk'); finishPart(); };
     speechSynthesis.speak(u);
