@@ -1044,12 +1044,9 @@ function menu(first) {
   const d = daysToXmas();
   const gl = $('#gameList'); gl.innerHTML = '';
   if (+S.random) {
-    const left = (P.bag || []).filter(k => GAMES[k]).length || Object.keys(GAMES).length;
-    const b = document.createElement('button'); b.className = 'btn playbig'; b.innerHTML = '🎲 Jouer&nbsp;!';
+    const b = document.createElement('button'); b.className = 'btn playbig'; b.innerHTML = 'Jouer&nbsp;!';
     b.onclick = () => { goFull(); sfx.fanfare(); playRandom(); };
-    const info = document.createElement('div'); info.className = 'countdown'; info.style.alignSelf = 'center';
-    info.textContent = `Encore ${left} jeu${left > 1 ? 'x' : ''} avant de tout mélanger 🎲`;
-    gl.append(b, info);
+    gl.append(b);
   }
   for (const [sec, title] of (+S.random ? [] : SECTIONS)) {
     const h = document.createElement('h3'); h.className = 'sec'; h.textContent = title; gl.append(h);
