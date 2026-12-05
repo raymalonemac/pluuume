@@ -207,7 +207,7 @@ canvas.board{touch-action:none;border-radius:26px;background:linear-gradient(160
 
 /* ---------- guide (fairy) ---------- */
 #guide{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:flex-end;gap:6px;padding:0 10px 8px;pointer-events:none;max-width:980px;margin:0 auto}
-#fairy{position:fixed;left:16px;top:calc(100vh - 190px);width:var(--fz,150px);height:var(--fz,150px);z-index:42;pointer-events:auto;cursor:pointer;overflow:visible;
+#fairy{position:fixed;left:16px;top:calc(100vh - 260px);width:var(--fz,240px);height:var(--fz,240px);z-index:42;pointer-events:auto;cursor:pointer;overflow:visible;
   transform:rotate(var(--rot,0deg)) scaleX(var(--flip,1));
   transition:left 1.6s cubic-bezier(.45,.05,.35,1),top 1.6s cubic-bezier(.45,.05,.35,1),width 1s ease,height 1s ease,transform 1s ease;
   filter:drop-shadow(0 8px 10px rgba(59,7,100,.3))}
@@ -355,7 +355,6 @@ footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
       <div style="margin-top:18px"><button class="btn" id="goBtn">C'est parti&nbsp;! 🎄</button></div>
       <div id="known" style="margin-top:18px"></div>
     </div>
-    <footer>Designed by Ray Malone</footer>
   </section>
 
   <!-- ========== MENU ========== -->
@@ -411,7 +410,7 @@ footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
 
 <!-- ========== PLUUUME le paresseux magique ========== -->
 <div id="guide">
-  <svg id="fairy" viewBox="0 0 140 160" aria-label="Pluuume">
+  <svg id="fairy" viewBox="-25 -55 190 235" aria-label="Pluuume">
     <defs>
       <radialGradient id="wingG" cx="50%" cy="50%" r="60%"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#f5d0fe" stop-opacity=".6"/></radialGradient>
       <radialGradient id="fur" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#e7e5e4"/><stop offset=".6" stop-color="#b8b2ac"/><stop offset="1" stop-color="#8a837c"/></radialGradient>
@@ -1780,7 +1779,7 @@ function placeBox(move) {
 }
 function setBox(x, y, sc) { MB.x = x; MB.y = y; MB.s = sc; const b = $('#magicBox'); b.style.left = x + 'px'; b.style.top = y + 'px'; b.style.setProperty('--s', sc); }
 /* Pluuume se promène : tailles différentes, parfois il ne fait que dépasser d'un bord (la tête en bas, comme un vrai paresseux !) */
-const PL = { x: 16, y: null, z: 150, rot: 0, flip: 1, peek: null };
+const PL = { x: 16, y: null, z: 240, rot: 0, flip: 1, peek: null };
 function plSet(x, y, z, rot, flip, peek) {
   const f = $('#fairy'); const moved = Math.hypot(x - PL.x, y - (PL.y ?? y)) > 30;
   Object.assign(PL, { x, y, z, rot, flip, peek });
@@ -1788,24 +1787,32 @@ function plSet(x, y, z, rot, flip, peek) {
   if (moved) { f.classList.add('fly'); clearTimeout(plSet.t); plSet.t = setTimeout(() => f.classList.remove('fly'), 1600); }
 }
 function plVisible(x, y, z) { return { l: Math.max(0, x), t: Math.max(0, y), r: Math.min(innerWidth, x + z), b: Math.min(innerHeight, y + z) }; }
+const PL_SEL = '#magicBox, .screen.on h1, .screen.on .iconbtn, .screen.on .dots, .screen.on .gtile, .screen.on h3.sec, .screen.on .btn, .screen.on .chip, .screen.on footer, .screen.on #treeWrap svg, .screen.on .bigstats > div, .screen.on .stat, .screen.on .countdown,'
+  + ' #sWelcome.on .card > *, #sResult.on .card > *, #play .qtitle, #play .penbar > *, #play canvas, #play .ans, #play .tile, #play .slot, #play .letter, #play .target, #play .pic, #play svg.parts, #play .eq, #play .vis, #play .thing, #play .word, #play .listen, #play .mini,'
+  + ' #bubble:not(.fade):not(:empty), #fsBtn:not(.hide), #abby.in, .modal.on .card';
+function plObstacles(f) {
+  return [...document.querySelectorAll(PL_SEL)].filter(e => e !== f && !f.contains(e)).map(e => e.getBoundingClientRect()).filter(r => r.width && r.height && r.bottom > 0 && r.top < innerHeight)
+    .map(r => ({ l: r.left - 8, t: r.top - 8, r: r.right + 8, b: r.bottom + 8 }));
+}
 function placeFairy(force) {
-  const f = $('#fairy'), obs = mbObstacles('#magicBox', f);
-  const hits = (x, y, z) => { const v = plVisible(x, y, z); return mbOverlap(v.l, v.t, v.r - v.l, v.b - v.t, obs); };
+  const f = $('#fairy'), obs = plObstacles(f);
+  const hits = (x, y, z) => { const v = plVisible(x + z * .13, y + z * .23, z * .74); v.b = Math.min(innerHeight, y + z * .92); return v.r > v.l && v.b > v.t ? mbOverlap(v.l, v.t, v.r - v.l, v.b - v.t, obs) : 0; };
   if (!force && PL.y != null && hits(PL.x, PL.y, PL.z) === 0) return;
-  const maxZ = Math.min(210, Math.min(innerWidth, innerHeight) * .32);
-  const sizes = shuffle([80, 100, 120, 150, 180, 210].filter(z => z <= maxZ)).concat([64]);
+  const maxZ = Math.min(460, Math.max(innerWidth, innerHeight) * .5);
+  const all = [460, 400, 350, 310, 270, 240, 210, 180, 150].filter(z => z <= maxZ);
+  const sizes = Math.random() < .75 ? all : shuffle(all.slice(0, 4)).concat(all.slice(4));   // le plus grand possible, la plupart du temps
   const cur = [PL.x, PL.y ?? 0], far = (x, y) => Math.hypot(x - cur[0], y - cur[1]) > 140;
   const tryFree = () => { for (const z of sizes) { const c = [];
-      for (let y = 6; y <= innerHeight - z - 6; y += 18) for (let x = 6; x <= innerWidth - z - 6; x += 18) if (hits(x, y, z) === 0 && far(x, y)) c.push([x, y]);
+      for (let y = -z * .2; y <= innerHeight - z * .92; y += 18) for (let x = -z * .12; x <= innerWidth - z * .87; x += 18) if (hits(x, y, z) === 0 && far(x, y)) c.push([x, y]);
       if (c.length) { const [x, y] = pick(c); plSet(x, y, z, 0, Math.random() < .5 ? -1 : 1, null); return true; } } return false; };
-  const tryPeek = () => { for (const side of shuffle(['top', 'left', 'right', 'bottom'])) for (const z of sizes) { const c = [], k = .5;
+  const tryPeek = () => { for (const side of shuffle(['top', 'left', 'right', 'bottom'])) for (const z of sizes) { const c = [], k = .42;
       if (side === 'top' || side === 'bottom') { const y = side === 'top' ? -z * k : innerHeight - z * (1 - k); for (let x = 0; x <= innerWidth - z; x += 18) if (hits(x, y, z) === 0 && far(x, y)) c.push([x, y]); }
       else { const x = side === 'left' ? -z * k : innerWidth - z * (1 - k); for (let y = 0; y <= innerHeight - z; y += 18) if (hits(x, y, z) === 0 && far(x, y)) c.push([x, y]); }
       if (c.length) { const [x, y] = pick(c); const rot = { top: 180, bottom: 0, left: 90, right: -90 }[side]; plSet(x, y, z, rot, side === 'top' || side === 'bottom' ? (Math.random() < .5 ? -1 : 1) : 1, side); return true; } } return false; };
   if (Math.random() < .4 ? (tryPeek() || tryFree()) : (tryFree() || tryPeek())) return;
   let best = null;   // dernier recours : le bout de bord qui gêne le moins
-  for (let x = 0; x <= innerWidth - 64; x += 16) for (const [y, rot, side] of [[-32, 180, 'top'], [innerHeight - 32, 0, 'bottom']]) { const h = hits(x, y, 64); if (!best || h < best[0]) best = [h, x, y, rot, side]; }
-  plSet(best[1], best[2], 64, best[3], 1, best[4]);
+  for (let x = -30; x <= innerWidth - 100; x += 16) for (const [y, rot, side] of [[-70, 180, 'top'], [innerHeight - 75, 0, 'bottom']]) { const h = hits(x, y, 130); if (!best || h < best[0]) best = [h, x, y, rot, side]; }
+  plSet(best[1], best[2], 130, best[3], 1, best[4]);
 }
 let plT = null; const plSoon = (force, ms = 90) => { clearTimeout(plT); plT = setTimeout(() => { placeFairy(force); mbSoon(false, 950); }, ms); };
 (function plWander() { setTimeout(() => { if (!document.hidden) plSoon(true, 0); plWander(); }, rand(9, 16) * 1000); })();
