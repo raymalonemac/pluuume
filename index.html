@@ -1300,9 +1300,9 @@ function TraceBoard(el, cfg) {
     if (done) return;
     if (cfg.mode === 'free') {
       nib = { x, y }; let hit = false;
-      for (const st of T) for (const p of st) if (!p.c && (p.x - x) ** 2 + (p.y - y) ** 2 < (tol * 1.15) ** 2) { p.c = true; hit = true; }
+      const ft = tol * (cfg.freeTol || 1.15); for (const st of T) for (const p of st) if (!p.c && (p.x - x) ** 2 + (p.y - y) ** 2 < ft * ft) { p.c = true; hit = true; }
       if (hit) note();
-      if (cov() >= .86) finish();
+      if (cov() >= (cfg.need || .86)) finish();
       return;
     }
     const st = T[si];
@@ -1334,14 +1334,14 @@ function TraceBoard(el, cfg) {
     ctx.clearRect(0, 0, W, H);
     ctx.setLineDash([8, 8]); ctx.lineCap = 'butt';
     (cfg.guides || []).forEach((gy, i) => polyline(ctx, [{ x: 6, y: gy * s }, { x: W - 6, y: gy * s }], 2, i === 2 ? 'rgba(236,72,153,.35)' : 'rgba(168,85,247,.22)'));
-    if (cfg.axis != null) polyline(ctx, [{ x: cfg.axis * s, y: 6 }, { x: cfg.axis * s, y: H - 6 }], 3, 'rgba(14,165,233,.55)');
     ctx.setLineDash([]);
+    if (cfg.axis != null) polyline(ctx, [{ x: cfg.axis * s, y: 6 }, { x: cfg.axis * s, y: H - 6 }], 3, 'rgba(14,165,233,.45)');
     if (!cfg.noGroove) drawGrooves(ctx, cfg.mode === 'free' ? PRE : [...PRE, ...T], G);
     const w = cfg.mode === 'free' ? G * .55 : G * PEN_SIZES[pen().size];
     if (PRE.length) drawInk(ctx, PRE, G * .72, preFill, W, H);
     const fill = pen().rainbow ? 'rainbow' : penColors(ctx, W, H);
     if (cfg.mode === 'free') {
-      for (const st of T) for (let i = 0; i < st.length; i += (cfg.dotEvery || 4)) { ctx.beginPath(); ctx.arc(st[i].x, st[i].y, st[i].c ? G * .14 : G * .11, 0, 7); ctx.fillStyle = st[i].c ? '#fbbf24' : 'rgba(124,58,237,.35)'; ctx.fill(); }
+      if (!cfg.hideDots) for (const st of T) for (let i = 0; i < st.length; i += (cfg.dotEvery || 4)) { ctx.beginPath(); ctx.arc(st[i].x, st[i].y, st[i].c ? G * .14 : G * .11, 0, 7); ctx.fillStyle = st[i].c ? '#fbbf24' : 'rgba(124,58,237,.35)'; ctx.fill(); }
       drawInk(ctx, free.map(f => f.map((p, i) => ({ x: p.x, y: p.y, k: i }))), w * PEN_SIZES[pen().size] / .72, fill, W, H);
     } else for (const st of T) drawInk(ctx, runsOf(st), w, fill, W, H);
     if (!done && cfg.mode !== 'free' && T[si] && pi < 0) {   // point de départ vert qui pulse + flèche
@@ -1429,8 +1429,8 @@ ASK.miroir = (lv, el) => {
   const [nm, e, ds] = freshOf(MIRROR);
   const left = strokesOf(ds), right = left.map(st => st.map(p => ({ x: 100 - p.x, y: p.y })));
   el.innerHTML = `<div class="qtitle">Dessine l’autre moitié ${nm} ${e}</div>`;
-  TraceBoard(el, { box: [100, 160], pre: left, strokes: right, mode: 'free', noGroove: true, dotEvery: lv === 1 ? 4 : 9, axis: 50, gw: 10, onDone: () => traceDone('Magnifique') });
-  say(lv === 1 ? `Comme dans un miroir, {n} ! Dessine l’autre moitié ${nm} en passant sur les petits points.` : `Comme dans un miroir ! Dessine l’autre moitié ${nm}. Il y a moins de points pour t’aider !`);
+  TraceBoard(el, { box: [100, 160], pre: left, strokes: right, mode: 'free', noGroove: true, hideDots: true, freeTol: lv === 1 ? 1.9 : 1.5, need: lv === 1 ? .75 : .8, axis: 50, gw: 10, onDone: () => traceDone('Magnifique') });
+  say(lv === 1 ? `Comme dans un miroir, {n} ! Dessine l’autre moitié ${nm}, de l’autre côté de la ligne.` : `Comme dans un miroir ! Dessine l’autre moitié ${nm}, bien pareille.`);
 };
 /* 9. Labyrinthe */
 ASK.laby = (lv, el) => {
@@ -1638,7 +1638,9 @@ $('#abby').addEventListener('click', () => {
 /* Abby se promène d'un bout à l'autre de l'écran */
 let walkBusy = false;
 function abbyWalk() {
-  if (walkBusy || !+S.abby || !NAME || document.hidden) return; walkBusy = true;
+  if (walkBusy || !+S.abby || !NAME || document.hidden) return;
+  if ($('#sGame').classList.contains('on') && $('#play canvas')) return;   // jamais pendant qu'elle dessine
+  walkBusy = true;
   const a = $('#abbyWalk'), w = a.offsetWidth || 180, h = 133, dir = Math.random() < .5 ? 1 : -1;
   // marche dans la bande (haut ou bas) qui gêne le moins
   const obs = mbObstacles('#fairy, #magicBox');
