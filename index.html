@@ -178,12 +178,11 @@ input#nameIn{caret-color:transparent;cursor:default}
 @keyframes abbyTilt{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-4px)}}
 #abby.bark img{animation:abbyBark .16s ease-in-out 4 alternate}
 @keyframes abbyBark{to{transform:translateY(-14px) scale(1.04)}}
-#abbyWalk{width:250px;height:auto}
-#abbyWalk img{transform-origin:50% 100%;animation:abbyTrot .26s ease-in-out infinite alternate}
+#abbyWalk{width:270px;height:auto}
+#abbyWalk img{transform-origin:50% 100%}
 @keyframes abbyTrot{from{transform:translateY(0) rotate(-1.2deg)}to{transform:translateY(-7px) rotate(1.2deg)}}
-#abbyWalk.stop img{animation:abbyTilt 1.2s ease-in-out infinite}
 #abbyWalk.bark img{animation:abbyBark .16s ease-in-out 4 alternate}
-@media (max-width:600px){#abby{width:160px}#abbyWalk{width:190px}}
+@media (max-width:600px){#abby{width:160px}#abbyWalk{width:200px}}
 .gcard{position:relative;border:none;font-family:inherit;color:var(--deep);text-align:left;cursor:pointer;
   background:#fff;border-radius:28px;padding:18px 18px 16px 104px;min-height:120px;
   box-shadow:0 7px 0 var(--c,#f472b6),0 12px 24px rgba(76,29,149,.25);transition:transform .15s}
@@ -534,7 +533,7 @@ footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
 <div id="abbyBub"></div>
 <!-- ========== ABBY qui se promène (vue de côté, 3D) ========== -->
 <div id="abbyWalk" aria-label="Abby se promène">
-  <img src="abby-side.webp" alt="Abby" draggable="false">
+  <img src="abby-side-walk.svg" alt="Abby" draggable="false">
 </div>
 
 
@@ -1872,14 +1871,14 @@ function abbyWalk() {
   const obs = mbObstacles('#fairy, #magicBox');
   const bands = [innerHeight - h + 4, innerHeight - h - 40, 70].map(y => [y, obs.reduce((s, o) => s + Math.max(0, Math.min(y + h, o.b) - Math.max(y, o.t)), 0)]).sort((p, q) => p[1] - q[1]);
   const y = bands[0][0], from = dir > 0 ? -w - 20 : innerWidth + 20, to = dir > 0 ? innerWidth + 20 : -w - 20;
-  a.style.top = y + 'px'; a.style.setProperty('--dir', dir); a.classList.add('on'); a.classList.remove('stop');
+  a.style.top = y + 'px'; a.style.setProperty('--dir', dir); a.classList.add('on'); a.classList.remove('stop'); a.querySelector('img').src = 'abby-side-walk.svg';
   const speed = 150, dist = Math.abs(to - from), stopAt = Math.random() < .5 ? from + (to - from) * (.35 + Math.random() * .3) : null;
   let x = from, t0 = performance.now(), paused = 0, stopped = false;
   function step(t) {
-    if (paused) { if (t < paused) return requestAnimationFrame(step); paused = 0; a.classList.remove('stop'); t0 = t - Math.abs(x - from) / speed * 1000; }
+    if (paused) { if (t < paused) return requestAnimationFrame(step); paused = 0; a.classList.remove('stop'); a.querySelector('img').src = 'abby-side-walk.svg'; t0 = t - Math.abs(x - from) / speed * 1000; }
     x = from + Math.sign(to - from) * speed * (t - t0) / 1000;
     if (stopAt != null && !stopped && (to - from) * (x - stopAt) >= 0) {
-      stopped = true; a.classList.add('stop', 'bark'); sfx.woof(); setTimeout(() => a.classList.remove('bark'), 650);
+      stopped = true; a.classList.add('stop', 'bark'); a.querySelector('img').src = 'abby-side-stand.svg'; sfx.woof(); setTimeout(() => a.classList.remove('bark'), 650);
       const r = a.getBoundingClientRect(); for (let i = 0; i < 3; i++) setTimeout(() => addP(r.left + r.width * (dir > 0 ? .85 : .15), r.top + 20, 6, .6), i * 200);
       paused = t + 1800; return requestAnimationFrame(step);
     }
