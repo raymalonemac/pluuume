@@ -193,6 +193,7 @@ body.welcome #fairy{width:180px;height:205px}
 .opt:last-of-type{border:none}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
 .seg button{font-family:inherit;font-size:.85em;border:3px solid #e9d5ff;background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--deep)}
+#voiceSel{font-family:inherit;font-size:.8em;max-width:220px;padding:6px 10px;border-radius:14px;border:3px solid #e9d5ff;color:var(--deep);background:#fff}
 .seg button.on{background:var(--purple);border-color:var(--purple);color:#fff}
 footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
 @media (max-width:600px){
@@ -383,6 +384,8 @@ footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
   <div class="card">
     <h2>⚙️ Réglages</h2>
     <div class="opt"><span>🗣️ Voix de Pluuume</span><div class="seg" data-k="voice"><button data-v="1">Oui</button><button data-v="0">Non</button></div></div>
+    <div class="opt"><span>🎙️ Choix de la voix</span><div class="seg"><select id="voiceSel"></select><button id="voiceTry">▶︎ Essayer</button></div></div>
+    <p style="font-size:.75em;margin:4px 0 8px;opacity:.8">Astuce iPhone / iPad : Réglages › Accessibilité › Contenu énoncé › Voix › Français, puis télécharge une voix « Améliorée » ou « Premium » (ex. Amélie). Elle sera choisie automatiquement.</p>
     <div class="opt"><span>🐢 Vitesse de la voix</span><div class="seg" data-k="slow"><button data-v="1">Lente</button><button data-v="0">Normale</button></div></div>
     <div class="opt"><span>🔔 Petits sons</span><div class="seg" data-k="sfx"><button data-v="1">Oui</button><button data-v="0">Non</button></div></div>
     <div class="opt"><span>🎵 Musique</span><div class="seg" data-k="music"><button data-v="1">Oui</button><button data-v="0">Non</button></div></div>
@@ -443,14 +446,33 @@ const ABBY_LINES = ['Wouf ! Abby dit bravo, {n} !', 'Wouf wouf ! Abby est venue 
 const fmt = s => s.replace(/\{n\}/g, NAME || 'ma belle');
 
 /* ---------------- Voix (synthèse vocale) ---------------- */
-let VOICE = null;
+let VOICE = null, VOICES = [];
+function vscore(v) {
+  const l = (v.lang || '').toLowerCase().replace('_', '-'), n = v.name.toLowerCase();
+  if (!l.startsWith('fr')) return -99;
+  let s = l === 'fr-ca' ? 3 : 1;
+  if (/premium|enhanced|améliorée|amelioree|natural|naturel|neural|siri/.test(n)) s += 12;
+  if (/google|microsoft.*online/.test(n)) s += 8;
+  if (/am[ée]lie|audrey|aur[ée]lie|marie|chantal|sylvie|denise|vivienne/.test(n)) s += 2;
+  // voix « Eloquence » / gadgets d'Apple : très robotiques
+  if (/eloquence|compact|flo|jacques|grand|rocko|shelley|sandy|reed|eddy|bahh|bells|boing|bubbles|cellos|wobble|zarvox|trinoids|whisper|organ|superstar|jester|albert|bad news|good news/.test(n)) s -= 20;
+  return s;
+}
 function pickVoice() {
   if (!('speechSynthesis' in window)) return;
-  const vs = speechSynthesis.getVoices();
-  VOICE = vs.find(v => v.lang === 'fr-CA') || vs.find(v => v.lang === 'fr-FR') || vs.find(v => (v.lang || '').toLowerCase().startsWith('fr')) || null;
+  VOICES = speechSynthesis.getVoices().filter(v => vscore(v) > -99).sort((a, b) => vscore(b) - vscore(a));
+  VOICE = (S.voiceName && VOICES.find(v => v.name === S.voiceName)) || VOICES[0] || null;
+  fillVoiceList();
 }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-const clean = t => t.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu, '').replace(/\s+/g, ' ').trim();
+function clean(t) {
+  t = t.replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu, '').replace(/[«»“”]/g, '');
+  if (NAME) {   // pas de pause autour du prénom : il coule avec la phrase
+    const e = NAME.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    t = t.replace(new RegExp(',\\s*(' + e + ')', 'g'), ' $1').replace(new RegExp('(' + e + ')\\s*,', 'g'), '$1');
+  }
+  return t.replace(/\s+([!?])/g, '$1').replace(/\s+/g, ' ').trim();
+}
 let lastSpoken = '';
 function speak(text, who) {
   lastSpoken = text;
@@ -459,11 +481,16 @@ function speak(text, who) {
   setTimeout(() => {
     const u = new SpeechSynthesisUtterance(clean(text));
     u.lang = VOICE ? VOICE.lang : 'fr-CA'; if (VOICE) u.voice = VOICE;
-    u.rate = +S.slow ? .72 : .9; u.pitch = who === 'abby' ? .9 : 1.2;
+    u.rate = +S.slow ? .88 : 1.02; u.pitch = who === 'abby' ? .95 : 1.05;
     u.onstart = () => $('#fairy').classList.add('talk');
     u.onend = u.onerror = () => $('#fairy').classList.remove('talk');
     speechSynthesis.speak(u);
-  }, 60);
+  }, 40);
+}
+function fillVoiceList() {
+  const sel = document.getElementById('voiceSel'); if (!sel) return;
+  sel.innerHTML = VOICES.length ? '' : '<option>Aucune voix française</option>';
+  VOICES.forEach(v => { const o = document.createElement('option'); o.value = v.name; o.textContent = `${v.name} (${v.lang})`; if (VOICE && v.name === VOICE.name) o.selected = true; sel.append(o); });
 }
 
 /* ---------------- Pluuume parle ---------------- */
@@ -918,14 +945,16 @@ function applySettings() {
   document.documentElement.style.setProperty('--fs', S.size);
   $$('.seg').forEach(sg => sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(S[sg.dataset.k]) === b.dataset.v)));
 }
-$$('.seg button').forEach(b => b.onclick = () => {
+$$('.seg button[data-v]').forEach(b => b.onclick = () => {
   const k = b.parentElement.dataset.k; S[k] = b.dataset.v; save(); applySettings(); sfx.tap();
   if (k === 'music') setMusic(!!+S.music);
   if (k === 'voice' && +S.voice) speak(fmt('Coucou {n} ! Je parle de nouveau.'));
   if (k === 'slow') speak(fmt('Voici ma voix, {n}.'));
   if (k === 'abby' && +S.abby) { abbyBusy = false; abbyPop(); }
 });
-$('#setBtn').onclick = () => { $('#setModal').classList.add('on'); };
+$('#setBtn').onclick = () => { pickVoice(); $('#setModal').classList.add('on'); };
+$('#voiceSel').onchange = e => { S.voiceName = e.target.value; save(); pickVoice(); speak(fmt('Coucou {n}! Moi, c’est Pluuume. On joue ensemble?')); };
+$('#voiceTry').onclick = () => speak(fmt('Coucou {n}! Moi, c’est Pluuume. On joue ensemble?'));
 $('#setClose').onclick = () => { $('#setModal').classList.remove('on'); };
 $('#setModal').onclick = e => { if (e.target.id === 'setModal') $('#setModal').classList.remove('on'); };
 applySettings();
