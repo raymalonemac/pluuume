@@ -28,7 +28,7 @@ body.font-andika{--font:'Andika','Lexend','Comic Sans MS',sans-serif}
 body.font-comic{--font:'Comic Sans MS','Comic Neue','Andika',sans-serif}
 canvas#snow{position:fixed;inset:0;z-index:0;pointer-events:none}
 canvas#dust{position:fixed;inset:0;z-index:60;pointer-events:none}
-main{position:relative;z-index:5;min-height:100%;padding:106px 16px 170px;max-width:980px;margin:0 auto}
+main{position:relative;z-index:5;min-height:100%;padding:80px 16px 40px;max-width:980px;margin:0 auto}
 .screen{display:none;flex-direction:column;align-items:center;gap:18px;animation:pop .45s ease}
 .screen.on{display:flex}
 @keyframes pop{from{opacity:0;transform:scale(.96) translateY(10px)}to{opacity:1;transform:none}}
@@ -61,7 +61,9 @@ h3.sec{color:#fff;font-size:1.35em;margin:6px 0 -4px;width:100%;text-shadow:0 2p
 .gtile b{font-size:1.25em;letter-spacing:.06em}
 .gtile .lv{font-size:.85em;letter-spacing:0}.gtile .lv .off{opacity:.2;filter:grayscale(1)}
 .hl{color:var(--pink);font-family:'Andika',var(--font);font-size:1.5em}
-.mini{font-size:1.6em;letter-spacing:.1em;text-align:center;max-width:100%}
+.mini{font-size:.8em;letter-spacing:.05em;display:inline-block;vertical-align:middle;max-width:100%}
+#play:has(canvas.board){gap:10px}
+.card:has(canvas.board){padding-top:12px;padding-bottom:14px}
 .boardwrap{display:flex;justify-content:center;width:100%}
 canvas.board{touch-action:none;border-radius:26px;background:linear-gradient(160deg,#fffdf8,#fdf4ff);box-shadow:inset 0 2px 8px rgba(124,58,237,.12),0 4px 0 #f5d0fe}
 .penbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center;width:100%}
@@ -82,16 +84,38 @@ canvas.board{touch-action:none;border-radius:26px;background:linear-gradient(160
   display:grid;place-items:center;box-shadow:0 5px 0 rgba(124,58,237,.45),0 8px 16px rgba(0,0,0,.15)}
 #fsBtn:active{transform:translateY(3px)}
 #fsBtn.hide{display:none}
-#magicBox{position:fixed;top:4px;left:50%;transform:translateX(-50%);z-index:64;border:none;background:none;cursor:pointer;width:118px;height:96px;padding:0;
+#magicBox{position:fixed;top:4px;left:calc(50% - 59px);transform-origin:0 0;transform:scale(var(--s,1));transition:left .8s cubic-bezier(.35,1.35,.5,1),top .8s cubic-bezier(.35,1.35,.5,1);z-index:64;border:none;background:none;cursor:pointer;width:118px;height:96px;padding:0;
   filter:drop-shadow(0 6px 10px rgba(76,29,149,.35));animation:mbWiggle 4s ease-in-out infinite}
 #magicBox svg{width:118px;height:94px;display:block;overflow:visible}
 .mb-tw{animation:tw 1.1s ease-in-out infinite alternate}
-@keyframes mbWiggle{0%,82%,100%{transform:translateX(-50%) rotate(0)}86%{transform:translateX(-50%) rotate(-7deg)}90%{transform:translateX(-50%) rotate(6deg)}94%{transform:translateX(-50%) rotate(-3deg)}}
+@keyframes mbWiggle{0%,82%,100%{transform:scale(var(--s,1)) rotate(0)}86%{transform:scale(var(--s,1)) rotate(-7deg)}90%{transform:scale(var(--s,1)) rotate(6deg)}94%{transform:scale(var(--s,1)) rotate(-3deg)}}
 .mb-lid{transform-origin:130px 80px;transition:transform .5s cubic-bezier(.3,1.7,.5,1)}
 #magicBox.open .mb-lid{transform:translate(4px,-18px) rotate(14deg)}
 .mb-pop{position:fixed;z-index:66;font-size:64px;pointer-events:none;left:50%;top:40px;transform:translate(-50%,0) scale(.3);opacity:0;animation:mbPop 2.6s ease forwards}
 @keyframes mbPop{15%{opacity:1;transform:translate(-50%,70px) scale(1.25)}75%{opacity:1;transform:translate(-50%,80px) scale(1)}100%{opacity:0;transform:translate(-50%,40px) scale(.6)}}
 @media (max-width:600px){#magicBox{width:100px;height:82px}#magicBox svg{width:100px;height:80px}}
+.bones{display:inline-block;background:#fff7e6;border:3px solid #f59e0b;border-radius:999px;padding:0 12px;font-size:.8em;margin-left:6px}
+#abbyWalk{position:fixed;left:-260px;top:calc(100vh - 150px);width:180px;height:133px;z-index:43;cursor:pointer;display:none;transform:scaleX(var(--dir,1));filter:drop-shadow(0 8px 8px rgba(59,7,100,.25))}
+#abbyWalk.on{display:block}
+#abbyWalk svg{width:100%;height:100%;overflow:visible}
+#abbyWalk .w-leg{transform-box:fill-box;transform-origin:50% 8%;animation:wleg .42s ease-in-out infinite alternate}
+#abbyWalk .ln1,#abbyWalk .lf2{animation-delay:-.42s}
+@keyframes wleg{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
+#abbyWalk .w-body{animation:wbob .21s ease-in-out infinite alternate}
+@keyframes wbob{to{transform:translateY(-4px)}}
+#abbyWalk .w-tail{transform-origin:52px 76px;animation:wag .2s ease-in-out infinite alternate}
+#abbyWalk .w-head{transform-origin:160px 70px;animation:whead .42s ease-in-out infinite alternate}
+@keyframes whead{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
+#abbyWalk .w-ear{transform-box:fill-box;transform-origin:50% 5%;animation:ear .42s ease-in-out infinite alternate}
+#abbyWalk.stop .w-leg,#abbyWalk.stop .w-body{animation-play-state:paused}
+#abbyWalk.stop .w-leg{transform:none}
+#abbyWalk.bark .w-head{animation:barkh .14s ease-in-out 4 alternate}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:2px dashed #f5d0fe;gap:10px}
+.prow:last-child{border:none}
+.prow small{opacity:.7}
+.prow .del{font-family:inherit;font-size:.85em;font-weight:700;border:3px solid #fecdd3;background:#fff;color:#be123c;border-radius:999px;padding:6px 14px;cursor:pointer;white-space:nowrap}
+.prow .del.arm{background:#e11d48;color:#fff;border-color:#e11d48}
+#setModal .card{max-height:90vh;overflow:auto}
 .gcard{position:relative;border:none;font-family:inherit;color:var(--deep);text-align:left;cursor:pointer;
   background:#fff;border-radius:28px;padding:18px 18px 16px 104px;min-height:120px;
   box-shadow:0 7px 0 var(--c,#f472b6),0 12px 24px rgba(76,29,149,.25);transition:transform .15s}
@@ -181,8 +205,16 @@ canvas.board{touch-action:none;border-radius:26px;background:linear-gradient(160
 
 /* ---------- guide (fairy) ---------- */
 #guide{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;align-items:flex-end;gap:6px;padding:0 10px 8px;pointer-events:none;max-width:980px;margin:0 auto}
-#fairy{width:130px;height:150px;flex:none;pointer-events:auto;cursor:pointer;overflow:visible}
-body.welcome #fairy{width:180px;height:205px}
+#fairy{position:fixed;left:16px;top:calc(100vh - 190px);width:var(--fz,150px);height:var(--fz,150px);z-index:42;pointer-events:auto;cursor:pointer;overflow:visible;
+  transform:rotate(var(--rot,0deg)) scaleX(var(--flip,1));
+  transition:left 1.6s cubic-bezier(.45,.05,.35,1),top 1.6s cubic-bezier(.45,.05,.35,1),width 1s ease,height 1s ease,transform 1s ease;
+  filter:drop-shadow(0 8px 10px rgba(59,7,100,.3))}
+#fairy.fly .wing{animation-duration:.12s}
+#fairy.fly .f-all{animation:flyWob .5s ease-in-out infinite alternate}
+@keyframes flyWob{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.bubble{display:none!important}
+body.novoice .bubble{display:block!important}
+body.novoice main{padding-bottom:150px}
 .f-float{animation:float 3s ease-in-out infinite;transform-origin:70px 90px}
 @keyframes float{50%{transform:translateY(-10px)}}
 .wing{transform-origin:70px 85px;animation:flap .35s ease-in-out infinite alternate}
@@ -257,8 +289,6 @@ footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
   .ans{min-width:96px;height:100px}
   .letter{width:70px;height:70px;font-size:2.4em}
   .lgrid{gap:10px}
-  #fairy{width:96px;height:112px}
-  body.welcome #fairy{width:120px;height:140px}
   .bubble{margin-bottom:40px}
   #abby{width:130px;height:130px}
   #abbyBub{right:12px;bottom:150px}
@@ -391,12 +421,7 @@ footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
     </defs>
     <ellipse cx="70" cy="154" rx="34" ry="5" fill="#3b0764" opacity=".18"/>
     <g class="f-all"><g class="f-float">
-      <g class="wing wl" fill="url(#wingG)" stroke="#f0abfc" stroke-width="1.5">
-        <ellipse cx="36" cy="92" rx="26" ry="15" transform="rotate(-30 36 92)"/><ellipse cx="42" cy="114" rx="16" ry="9" transform="rotate(18 42 114)"/>
-      </g>
-      <g class="wing wr" fill="url(#wingG)" stroke="#f0abfc" stroke-width="1.5">
-        <ellipse cx="104" cy="92" rx="26" ry="15" transform="rotate(30 104 92)"/><ellipse cx="98" cy="114" rx="16" ry="9" transform="rotate(-18 98 114)"/>
-      </g>
+
       <!-- legs -->
       <ellipse cx="54" cy="140" rx="12" ry="9" fill="url(#fur)"/><ellipse cx="86" cy="140" rx="12" ry="9" fill="url(#fur)"/>
       <path d="M48 146 l-2 5 M53 147 l-1 5 M58 146 l0 5 M82 146 l0 5 M87 147 l1 5 M92 146 l2 5" stroke="#78716c" stroke-width="2" stroke-linecap="round"/>
@@ -424,10 +449,6 @@ footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
       <ellipse cx="68.5" cy="67.3" rx="1.8" ry="1" fill="#fff" opacity=".7"/>
       <path class="mouth" d="M64 76 Q70 81 76 76" stroke="#27272a" stroke-width="1.8" fill="#f9a8d4" stroke-linecap="round"/>
       <circle cx="46" cy="70" r="4" fill="#fda4af" opacity=".55"/><circle cx="94" cy="70" r="4" fill="#fda4af" opacity=".55"/>
-      <!-- santa hat -->
-      <path d="M44 36 Q56 2 104 14 Q92 24 96 36 Z" fill="url(#hatG)"/>
-      <ellipse cx="70" cy="36" rx="28" ry="7" fill="#fff"/>
-      <circle cx="105" cy="15" r="7" fill="#fff"/>
     </g></g>
   </svg>
   <div class="bubble" id="bubble"></div>
@@ -488,6 +509,52 @@ footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
   </svg>
 </div>
 <div id="abbyBub"></div>
+<!-- ========== ABBY qui se promène (vue de côté, 3D) ========== -->
+<div id="abbyWalk" aria-label="Abby se promène">
+  <svg viewBox="0 0 230 170">
+    <defs>
+      <radialGradient id="wFur" cx="40%" cy="25%" r="80%"><stop offset="0" stop-color="#ffe2a8"/><stop offset=".55" stop-color="#f4b24c"/><stop offset="1" stop-color="#c47a18"/></radialGradient>
+      <linearGradient id="wLegN" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f7c46a"/><stop offset="1" stop-color="#d08a26"/></linearGradient>
+      <linearGradient id="wLegF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9962f"/><stop offset="1" stop-color="#a8650f"/></linearGradient>
+      <radialGradient id="wMuz" cx="45%" cy="30%" r="70%"><stop offset="0" stop-color="#fff6e2"/><stop offset="1" stop-color="#f1cd8c"/></radialGradient>
+      <radialGradient id="wEar" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#e39a37"/><stop offset="1" stop-color="#8f5210"/></radialGradient>
+      <radialGradient id="wBell" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#fbbf24"/><stop offset="1" stop-color="#a16207"/></radialGradient>
+    </defs>
+    <ellipse class="w-shadow" cx="112" cy="162" rx="78" ry="7" fill="rgba(59,7,100,.25)"/>
+    <g class="w-body">
+      <!-- far legs -->
+      <g class="w-leg lf1"><path d="M66 96 Q60 124 62 150 Q62 157 70 157 L78 157 Q82 155 78 150 L80 98 Z" fill="url(#wLegF)"/></g>
+      <g class="w-leg lf2"><path d="M146 96 Q144 124 146 150 Q146 157 154 157 L162 157 Q166 155 162 150 L160 98 Z" fill="url(#wLegF)"/></g>
+      <!-- tail -->
+      <g class="w-tail"><path d="M50 80 Q20 70 14 40 Q12 30 20 36 Q28 62 54 70 Z" fill="url(#wFur)"/><path d="M16 38 Q12 46 22 52 M20 50 Q14 58 26 60" stroke="#ffe2a8" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+      <!-- body -->
+      <ellipse cx="108" cy="88" rx="64" ry="34" fill="url(#wFur)"/>
+      <ellipse cx="112" cy="106" rx="44" ry="14" fill="#fcd58a" opacity=".7"/>
+      <path d="M60 74 Q100 56 150 70" stroke="#ffe8bd" stroke-width="6" fill="none" opacity=".5" stroke-linecap="round"/>
+      <!-- near legs -->
+      <g class="w-leg ln1"><path d="M58 92 Q52 122 54 150 Q54 158 63 158 L72 158 Q77 156 72 150 L76 96 Z" fill="url(#wLegN)"/><path d="M57 154 L57 158 M63 154 L63 159 M69 154 L69 158" stroke="#a8620f" stroke-width="1.6" stroke-linecap="round"/></g>
+      <g class="w-leg ln2"><path d="M140 94 Q136 122 138 150 Q138 158 147 158 L156 158 Q161 156 156 150 L158 96 Z" fill="url(#wLegN)"/><path d="M141 154 L141 158 M147 154 L147 159 M153 154 L153 158" stroke="#a8620f" stroke-width="1.6" stroke-linecap="round"/></g>
+      <!-- collar & bell -->
+      <path d="M150 66 Q160 90 176 92 L180 84 Q166 82 158 60 Z" fill="#16a34a"/>
+      <g class="a-bell" style="transform-origin:174px 92px"><circle cx="174" cy="98" r="6.5" fill="url(#wBell)" stroke="#a16207" stroke-width="1"/></g>
+      <!-- head -->
+      <g class="w-head">
+        <path d="M150 58 Q148 30 172 24 Q200 20 208 44 Q212 60 200 70 L170 78 Q152 76 150 58 Z" fill="url(#wFur)"/>
+        <ellipse cx="206" cy="62" rx="22" ry="14" fill="url(#wMuz)"/>
+        <ellipse cx="226" cy="56" rx="7" ry="5.5" fill="#2b1406"/><ellipse cx="224" cy="54" rx="2.4" ry="1.4" fill="#fff" opacity=".6"/>
+        <path d="M222 66 Q212 74 198 70" stroke="#3b1d0a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+        <path class="a-tongue" d="M204 70 Q204 86 210 86 Q216 86 214 71 Z" fill="#f472b6"/>
+        <g class="eye"><ellipse cx="186" cy="42" rx="5" ry="6" fill="#2b1406"/><circle cx="184.5" cy="40" r="1.8" fill="#fff"/></g>
+        <path d="M179 33 Q186 29 193 33" stroke="#a8620f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <!-- antlers -->
+        <path d="M166 26 Q160 8 150 2 M160 14 Q150 14 146 10 M176 24 Q180 6 190 0 M180 12 Q188 12 194 8" stroke="#92400e" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+        <path d="M160 30 Q172 20 184 26" stroke="#ef4444" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path class="w-ear" d="M168 30 Q150 34 152 66 Q160 72 168 62 Q174 46 168 30 Z" fill="url(#wEar)"/>
+      </g>
+    </g>
+  </svg>
+</div>
+
 
 <!-- ========== RÉGLAGES ========== -->
 <div class="modal" id="setModal">
@@ -502,6 +569,9 @@ footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
     <div class="opt"><span>🐶 Abby passe dire bonjour</span><div class="seg" data-k="abby"><button data-v="1">Oui</button><button data-v="0">Non</button></div></div>
     <div class="opt"><span>🔤 Police</span><div class="seg" data-k="font"><button data-v="lexend">Lexend</button><button data-v="andika">Andika</button><button data-v="comic">Comic</button></div></div>
     <div class="opt"><span>🔍 Taille du texte</span><div class="seg" data-k="size"><button data-v="1">Normale</button><button data-v="1.15">Grande</button><button data-v="1.3">Très grande</button></div></div>
+    <h2 style="margin-top:16px;font-size:1.2em">👧 Joueuses</h2>
+    <p style="font-size:.75em;margin:2px 0 6px;opacity:.8">Touche 🗑️ deux fois pour effacer une joueuse et recommencer à zéro.</p>
+    <div id="playerList"></div>
     <div style="text-align:center;margin-top:14px"><button class="btn" id="setClose">OK&nbsp;!</button></div>
   </div>
 </div>
@@ -577,8 +647,10 @@ function vscore(v) {
   if (!l.startsWith('fr')) return -99;
   let s = l === 'fr-ca' ? 3 : 1;
   if (/premium|enhanced|améliorée|amelioree|natural|naturel|neural|siri/.test(n)) s += 12;
-  if (/google|microsoft.*online/.test(n)) s += 8;
-  if (/am[ée]lie|audrey|aur[ée]lie|marie|chantal|sylvie|denise|vivienne/.test(n)) s += 2;
+  if (/google/.test(n)) s += 30;                     // voix féminine de Google (Chrome)
+  if (/microsoft.*online/.test(n)) s += 8;
+  if (/thomas|nicolas|daniel|henri|paul|claude|jacques|antoine|jean|mathieu|guillaume|felix|félix/.test(n)) s -= 15;   // voix d'homme
+  if (/am[ée]lie|audrey|aur[ée]lie|marie|chantal|sylvie|denise|vivienne|hortense|julie|virginie|joana|sophie|caroline|female|femme/.test(n)) s += 6;
   // voix « Eloquence » / gadgets d'Apple : très robotiques
   if (/eloquence|compact|flo|jacques|grand|rocko|shelley|sandy|reed|eddy|bahh|bells|boing|bubbles|cellos|wobble|zarvox|trinoids|whisper|organ|superstar|jester|albert|bad news|good news/.test(n)) s -= 20;
   return s;
@@ -635,6 +707,7 @@ function say(text, opt = {}) {
   if (innerWidth < 700) say.t = setTimeout(() => $('#bubble').classList.add('fade'), 6000);
   if (opt.mood) mood(opt.mood);
   if (!opt.silent) speak(bubbleSpoken);
+  if (typeof mbSoon === 'function' && document.body.classList.contains('novoice')) { plSoon(false, 300); mbSoon(false, 380); }
 }
 function mood(m) { const f = $('#fairy'); f.classList.remove('joy', 'sad'); void f.getBoundingClientRect(); f.classList.add(m); setTimeout(() => f.classList.remove(m), 1000); }
 $('#fairy').addEventListener('click', () => { sfx.sparkle(); const r = $('#fairy').getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 3, 30); say(pick(TICKLE), { mood: 'joy' }); });
@@ -714,7 +787,8 @@ requestAnimationFrame(frame);
 function show(id) {
   $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   document.body.classList.toggle('welcome', id === 'sWelcome');
-  scrollTo({ top: 0, behavior: 'smooth' });
+  if (typeof plSoon === 'function') { plSoon(true, 450); mbSoon(true, 1500); }
+  scrollTo(0, 0);
 }
 
 /* ---------------- Accueil ---------------- */
@@ -738,7 +812,7 @@ function login(raw) {
   sfx.fanfare(); burst(innerWidth / 2, innerHeight / 2, 80);
   setMusic(!!+S.music);
   menu(true);
-  scheduleAbby();
+  scheduleAbby(); scheduleWalk(); setTimeout(abbyWalk, 6000);
 }
 function goFull() {
   const d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen;
@@ -798,8 +872,9 @@ function nextQ() {
   if (!R) return;
   if (R.i >= qn()) return endRound();
   R.tries = 0; R.locked = false; dots();
-  const el = $('#play'); el.innerHTML = '';
+  const el = $('#play'); el.innerHTML = ''; scrollTo(0, 0);
   ASK[R.id](R.level, el);
+  if (R.i > 0) { plSoon(true, 120); mbSoon(true, 1300); }
 }
 function answered() {
   if (!R || R.locked) return; R.locked = true;
@@ -910,9 +985,10 @@ ASK.calcul = (lv, el) => {
 /* 3. Lettres jumelles */
 const MNEMO = { b: ['🍬', 'bonbon', 'bé'], d: ['🦃', 'dinde', 'dé'], p: ['🎅', 'père Noël', 'pé'], q: ['4️⃣', 'quatre', 'ku'], m: ['🧤', 'mitaine', 'èmme'], n: ['❄️', 'neige', 'ènne'] };
 ASK.lettres = (lv, el) => {
-  const set = lv === 1 ? ['b', 'd'] : lv === 2 ? ['b', 'd', 'p', 'q'] : ['b', 'd', 'p', 'q', 'm', 'n'];
-  const tg = pick(set), size = lv === 1 ? 8 : 12, nt = rand(2, lv === 1 ? 3 : 4);
-  const others = set.filter(x => x !== tg);
+  const set = lv === 1 ? ['b', 'd', 'p', 'q'] : lv === 2 ? ['b', 'd', 'p', 'q'] : ['b', 'd', 'p', 'q', 'm', 'n'];
+  // niveau 1 : surtout b et d, avec quelques p et q mélangés
+  const tg = lv === 1 ? pick(['b', 'd', 'b', 'd', 'p', 'q']) : pick(set), size = lv === 1 ? 8 : 12, nt = rand(2, lv === 1 ? 3 : 4);
+  const others = lv === 1 ? ['b', 'd', 'b', 'd', 'p', 'q'].filter(x => x !== tg) : set.filter(x => x !== tg);
   const grid = shuffle([...Array(nt).fill(tg), ...Array.from({ length: size - nt }, () => pick(others))]);
   const [me, mw, mname] = MNEMO[tg];
   el.innerHTML = `<div class="qtitle">Touche toutes les lettres&nbsp;:</div>
@@ -1058,7 +1134,8 @@ function penBar(el, onChange) {
 function makeCanvas(el, bw, bh, maxW = 560) {
   const wrap = document.createElement('div'); wrap.className = 'boardwrap'; el.append(wrap);
   const avail = Math.min(maxW, (el.clientWidth || maxW) - 4, innerWidth - 44);
-  const maxH = Math.max(300, innerHeight - 360);
+  const top = wrap.getBoundingClientRect().top + scrollY;
+  const maxH = Math.max(240, innerHeight - top - 28);
   const s = Math.min(avail / bw, maxH / bh), W = Math.round(bw * s), H = Math.round(bh * s);
   const cv = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1);
   cv.width = W * d; cv.height = H * d; cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.className = 'board';
@@ -1159,12 +1236,12 @@ function TraceBoard(el, cfg) {
     (cfg.guides || []).forEach((gy, i) => polyline(ctx, [{ x: 6, y: gy * s }, { x: W - 6, y: gy * s }], 2, i === 2 ? 'rgba(236,72,153,.35)' : 'rgba(168,85,247,.22)'));
     if (cfg.axis != null) polyline(ctx, [{ x: cfg.axis * s, y: 6 }, { x: cfg.axis * s, y: H - 6 }], 3, 'rgba(14,165,233,.55)');
     ctx.setLineDash([]);
-    drawGrooves(ctx, cfg.mode === 'free' ? PRE : [...PRE, ...T], G);
+    if (!cfg.noGroove) drawGrooves(ctx, cfg.mode === 'free' ? PRE : [...PRE, ...T], G);
     const w = cfg.mode === 'free' ? G * .55 : G * PEN_SIZES[pen().size];
     if (PRE.length) drawInk(ctx, PRE, G * .72, preFill, W, H);
     const fill = pen().rainbow ? 'rainbow' : penColors(ctx, W, H);
     if (cfg.mode === 'free') {
-      for (const st of T) for (let i = 0; i < st.length; i += 4) { ctx.beginPath(); ctx.arc(st[i].x, st[i].y, st[i].c ? G * .14 : G * .11, 0, 7); ctx.fillStyle = st[i].c ? '#fbbf24' : 'rgba(124,58,237,.35)'; ctx.fill(); }
+      for (const st of T) for (let i = 0; i < st.length; i += (cfg.dotEvery || 4)) { ctx.beginPath(); ctx.arc(st[i].x, st[i].y, st[i].c ? G * .14 : G * .11, 0, 7); ctx.fillStyle = st[i].c ? '#fbbf24' : 'rgba(124,58,237,.35)'; ctx.fill(); }
       drawInk(ctx, free.map(f => f.map((p, i) => ({ x: p.x, y: p.y, k: i }))), w * PEN_SIZES[pen().size] / .72, fill, W, H);
     } else for (const st of T) drawInk(ctx, runsOf(st), w, fill, W, H);
     if (!done && cfg.mode !== 'free' && T[si] && pi < 0) {   // point de départ vert qui pulse + flèche
@@ -1226,7 +1303,7 @@ function traceDone(word) { const pr = pick(PRAISE); say(pr, { mood: 'joy', speak
 ASK.chiffres = (lv, el) => {
   const ch = freshOf(lv === 1 ? [...'01234'] : lv === 2 ? [...'56789'] : [...'0123456789']);
   const [e] = pick(ITEMS.slice(0, 8));
-  el.innerHTML = `<div class="qtitle">Trace le chiffre <span class="hl">${ch}</span></div><div class="mini">${+ch ? e.repeat(+ch) : 'zéro 🫧'}</div>`;
+  el.innerHTML = `<div class="qtitle">Trace le chiffre <span class="hl">${ch}</span> <span class="mini">${+ch ? e.repeat(+ch) : '🫧'}</span></div>`;
   TraceBoard(el, { box: [100, 140], strokes: strokesOf(GLYPH[ch]), guides: [20, 70, 120], onDone: () => traceDone(ch) });
   say(R.i === 0 ? `Trace le ${ch} dans le sillon magique, {n}. Pars du point vert et suis la flèche !` : `Maintenant, trace le ${ch} !`);
 };
@@ -1252,32 +1329,42 @@ ASK.miroir = (lv, el) => {
   const [nm, e, ds] = freshOf(MIRROR);
   const left = strokesOf(ds), right = left.map(st => st.map(p => ({ x: 100 - p.x, y: p.y })));
   el.innerHTML = `<div class="qtitle">Dessine l’autre moitié ${nm} ${e}</div>`;
-  TraceBoard(el, { box: [100, 160], pre: left, strokes: right, mode: lv === 1 ? 'groove' : 'free', axis: 50, gw: 10, onDone: () => traceDone('Magnifique') });
-  say(lv === 1 ? `Comme dans un miroir, {n} ! Trace l’autre moitié ${nm} dans le sillon.` : `Comme dans un miroir ! Dessine l’autre moitié ${nm} en passant sur les petits points.`);
+  TraceBoard(el, { box: [100, 160], pre: left, strokes: right, mode: 'free', noGroove: true, dotEvery: lv === 1 ? 4 : 9, axis: 50, gw: 10, onDone: () => traceDone('Magnifique') });
+  say(lv === 1 ? `Comme dans un miroir, {n} ! Dessine l’autre moitié ${nm} en passant sur les petits points.` : `Comme dans un miroir ! Dessine l’autre moitié ${nm}. Il y a moins de points pour t’aider !`);
 };
 /* 9. Labyrinthe */
 ASK.laby = (lv, el) => {
-  const n = [4, 6, 8][lv - 1] || 4, N = n * n, conn = Array.from({ length: N }, () => new Set()), seen = new Set([0]), stack = [0];
+  const n = [6, 8, 10][lv - 1] || 6, N = n * n, conn = Array.from({ length: N }, () => new Set()), seen = new Set([0]), stack = [0];
   while (stack.length) {
     const c = stack[stack.length - 1], r = Math.floor(c / n), k = c % n;
     const nb = [[r - 1, k], [r + 1, k], [r, k - 1], [r, k + 1]].filter(([a, b]) => a >= 0 && b >= 0 && a < n && b < n).map(([a, b]) => a * n + b).filter(x => !seen.has(x));
     if (!nb.length) { stack.pop(); continue; }
     const x = pick(nb); conn[c].add(x); conn[x].add(c); seen.add(x); stack.push(x);
   }
-  el.innerHTML = `<div class="qtitle">Aide Abby 🐶 à trouver son cadeau 🎁&nbsp;!</div>`;
+  const nb = [2, 3, 4][lv - 1] || 2;
+  el.innerHTML = `<div class="qtitle">Ramasse les os 🦴 puis va au cadeau 🎁&nbsp;! <span class="bones">0 / ${nb}</span></div>`;
   penBar(el);
   const { cv, ctx, W } = makeCanvas(el, 100, 100, 600), cs = W / n, G = cs * .5;
   const ctr = i => ({ x: (i % n + .5) * cs, y: (Math.floor(i / n) + .5) * cs });
   const edges = [];   // couloirs fusionnés en lignes droites : sillons sans bosses aux jonctions
   for (let r = 0; r < n; r++) for (let k = 0; k < n - 1;) { const a = r * n + k; let e = k; while (e < n - 1 && conn[r * n + e].has(r * n + e + 1)) e++; if (e > k) edges.push([ctr(a), ctr(r * n + e)]); k = Math.max(e, k + 1); }
   for (let k = 0; k < n; k++) for (let r = 0; r < n - 1;) { let e = r; while (e < n - 1 && conn[e * n + k].has((e + 1) * n + k)) e++; if (e > r) edges.push([ctr(r * n + k), ctr(e * n + k)]); r = Math.max(e, r + 1); }
-  const path = [0], goal = N - 1; let down = false, done = false, last = null;
-  window.__maze = { conn, n, cv, W };
+  const path = [0], goal = N - 1; let down = false, done = false, last = null, warned = false;
+  // les os sont placés loin du départ, souvent dans des culs-de-sac
+  const deadEnds = shuffle([...Array(N).keys()].filter(c => c > n && c !== goal && conn[c].size === 1));
+  const others = shuffle([...Array(N).keys()].filter(c => c > n && c !== goal && conn[c].size > 1));
+  const bones = new Set([...deadEnds, ...others].slice(0, nb)), got = new Set();
+  window.__maze = { conn, n, cv, W, bones: [...bones] };
+
   function cellAt(x, y) { const k = Math.floor(x / cs), r = Math.floor(y / cs); return k < 0 || r < 0 || k >= n || r >= n ? -1 : r * n + k; }
   function step(x, y) {
     const c = cellAt(x, y), top = path[path.length - 1]; if (c < 0 || c === top) return;
     if (path.length > 1 && c === path[path.length - 2]) { path.pop(); return; }
-    if (conn[top].has(c)) { path.push(c); tone(700 + path.length * 25, 0, .1, 'sine', .04); if (c === goal) win(); }
+    if (conn[top].has(c)) {
+      path.push(c); tone(700 + path.length * 25, 0, .1, 'sine', .04);
+      if (bones.has(c) && !got.has(c)) { got.add(c); sfx.ding(); sfx.woof(); const r = cv.getBoundingClientRect(), q = ctr(c); burst(r.left + q.x * r.width / W, r.top + q.y * r.height / W, 30); el.querySelector('.bones').textContent = `${got.size} / ${nb}`; }
+      if (c === goal) { if (got.size === nb) win(); else if (!warned) { warned = true; say(`Il manque encore ${nb - got.size} os pour Abby ! Cherche-les dans le labyrinthe.`, { mood: 'sad' }); } }
+    }
   }
   function win() {
     done = true; down = false; scratchLevel(0); const r = cv.getBoundingClientRect(); burst(r.left + r.width - cs / 2, r.top + r.height - cs / 2, 100);
@@ -1297,12 +1384,13 @@ ASK.laby = (lv, el) => {
     const fill = pen().rainbow ? 'rainbow' : penColors(ctx, W, W);
     drawInk(ctx, [path.map((c, i) => Object.assign({ k: i * 4 }, ctr(c)))], G * PEN_SIZES[pen().size], fill, W, W);
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000';
-    const g = ctr(goal); ctx.font = `${cs * .62 * (1 + .08 * Math.sin(t / 200))}px serif`; ctx.fillText('🎁', g.x, g.y);
+    ctx.font = `${cs * .55}px serif`; bones.forEach(c => { if (!got.has(c)) { const q = ctr(c); ctx.fillText('🦴', q.x, q.y + Math.sin(t / 250 + c) * 2); } });
+    const g = ctr(goal); ctx.globalAlpha = got.size === nb ? 1 : .55; ctx.font = `${cs * .62 * (1 + .08 * Math.sin(t / 200))}px serif`; ctx.fillText('🎁', g.x, g.y); ctx.globalAlpha = 1;
     const a = ctr(path[path.length - 1]); ctx.font = `${cs * .7}px serif`; ctx.fillText('🐶', a.x, a.y - (done ? 0 : 2 * Math.abs(Math.sin(t / 160))));
     requestAnimationFrame(draw);
   }
   requestAnimationFrame(draw);
-  say(R.i === 0 ? 'Abby a perdu son cadeau ! Glisse ton doigt dans le sillon pour l’aider, {n}.' : 'Encore un labyrinthe ! Aide Abby à trouver son cadeau.');
+  say(R.i === 0 ? `Abby a faim ! Ramasse les ${nb} os, puis va jusqu’au cadeau, {n}. Glisse ton doigt dans le sillon.` : `Encore un labyrinthe ! Trouve les ${nb} os, puis le cadeau.`);
 };
 
 /* 10. Les parts (fractions : moitié, tiers, quart) */
@@ -1438,7 +1526,7 @@ function abbyPop(line) {
   requestAnimationFrame(() => a.classList.add('in'));
   setTimeout(() => {
     sfx.woof(); a.classList.add('bark'); setTimeout(() => a.classList.remove('bark'), 650); setTimeout(() => sfx.bell(), 500);
-    bub.textContent = '🐾 ' + fmt(line || pick(ABBY_LINES)); bub.classList.add('on');
+    bub.textContent = '🐾 ' + fmt(line || pick(ABBY_LINES)); bub.classList.add('on'); plSoon(false, 60); mbSoon(false, 200);
   }, 600);
   setTimeout(() => { a.classList.remove('in'); bub.classList.remove('on'); setTimeout(() => { abbyBusy = false; a.classList.remove('side'); }, 700); }, 4200);
 }
@@ -1447,7 +1535,41 @@ $('#abby').addEventListener('click', () => {
   const bub = $('#abbyBub'); bub.textContent = '💛 ' + fmt(pick(['Abby adore les câlins de {n} !', 'Wouf ! Merci pour la caresse, {n} !', 'Abby te donne un bisou mouillé, {n} ! Slurp !']));
   bub.classList.add('on'); speak(bub.textContent.slice(2), 'abby');
 });
-function scheduleAbby() { clearTimeout(abbyTimer); abbyTimer = setTimeout(() => { abbyPop(); scheduleAbby(); }, rand(35, 70) * 1000); }
+/* Abby se promène d'un bout à l'autre de l'écran */
+let walkBusy = false;
+function abbyWalk() {
+  if (walkBusy || !+S.abby || !NAME || document.hidden) return; walkBusy = true;
+  const a = $('#abbyWalk'), w = a.offsetWidth || 180, h = 133, dir = Math.random() < .5 ? 1 : -1;
+  // marche dans la bande (haut ou bas) qui gêne le moins
+  const obs = mbObstacles('#fairy, #magicBox');
+  const bands = [innerHeight - h + 4, innerHeight - h - 40, 70].map(y => [y, obs.reduce((s, o) => s + Math.max(0, Math.min(y + h, o.b) - Math.max(y, o.t)), 0)]).sort((p, q) => p[1] - q[1]);
+  const y = bands[0][0], from = dir > 0 ? -w - 20 : innerWidth + 20, to = dir > 0 ? innerWidth + 20 : -w - 20;
+  a.style.top = y + 'px'; a.style.setProperty('--dir', dir); a.classList.add('on'); a.classList.remove('stop');
+  const speed = 150, dist = Math.abs(to - from), stopAt = Math.random() < .5 ? from + (to - from) * (.35 + Math.random() * .3) : null;
+  let x = from, t0 = performance.now(), paused = 0, stopped = false;
+  function step(t) {
+    if (paused) { if (t < paused) return requestAnimationFrame(step); paused = 0; a.classList.remove('stop'); t0 = t - Math.abs(x - from) / speed * 1000; }
+    x = from + Math.sign(to - from) * speed * (t - t0) / 1000;
+    if (stopAt != null && !stopped && (to - from) * (x - stopAt) >= 0) {
+      stopped = true; a.classList.add('stop', 'bark'); sfx.woof(); setTimeout(() => a.classList.remove('bark'), 650);
+      const r = a.getBoundingClientRect(); for (let i = 0; i < 3; i++) setTimeout(() => addP(r.left + r.width * (dir > 0 ? .85 : .15), r.top + 20, 6, .6), i * 200);
+      paused = t + 1800; return requestAnimationFrame(step);
+    }
+    a.style.left = x + 'px';
+    if ((to - from) * (x - to) >= 0) { a.classList.remove('on'); walkBusy = false; return; }
+    requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+$('#abbyWalk').addEventListener('click', () => {
+  const a = $('#abbyWalk'); sfx.woof(); a.classList.add('bark'); setTimeout(() => a.classList.remove('bark'), 650); burstAt(a, 40);
+  const r = a.getBoundingClientRect(); for (let i = 0; i < 5; i++) setTimeout(() => { const hrt = document.createElement('div'); hrt.className = 'mb-pop'; hrt.textContent = '💛'; hrt.style.fontSize = '34px'; hrt.style.left = (r.left + r.width / 2 + (i - 2) * 22) + 'px'; hrt.style.top = (r.top - 60) + 'px'; document.body.append(hrt); setTimeout(() => hrt.remove(), 2700); }, i * 120);
+  speak(fmt(pick(['Abby adore les câlins de {n} !', 'Wouf ! Merci pour la caresse, {n} !', 'Abby te donne un bisou mouillé ! Slurp !'])), 'abby');
+});
+let walkTimer = null;
+function scheduleWalk() { clearTimeout(walkTimer); walkTimer = setTimeout(() => { abbyWalk(); scheduleWalk(); }, rand(16, 32) * 1000); }
+
+function scheduleAbby() { clearTimeout(abbyTimer); abbyTimer = setTimeout(() => { abbyPop(); scheduleAbby(); }, rand(45, 90) * 1000); }
 
 /* =========================================================
    Réglages
@@ -1456,6 +1578,7 @@ function applySettings() {
   document.body.classList.remove('font-andika', 'font-comic');
   if (S.font !== 'lexend') document.body.classList.add('font-' + S.font);
   document.documentElement.style.setProperty('--fs', S.size);
+  document.body.classList.toggle('novoice', !+S.voice);
   $$('.seg').forEach(sg => sg.querySelectorAll('button').forEach(b => b.classList.toggle('on', String(S[sg.dataset.k]) === b.dataset.v)));
 }
 $$('.seg button[data-v]').forEach(b => b.onclick = () => {
@@ -1465,7 +1588,25 @@ $$('.seg button[data-v]').forEach(b => b.onclick = () => {
   if (k === 'slow') speak(fmt('Voici ma voix, {n}.'));
   if (k === 'abby' && +S.abby) { abbyBusy = false; abbyPop(); }
 });
-$('#setBtn').onclick = () => { pickVoice(); $('#setModal').classList.add('on'); };
+function renderPlayers() {
+  const box = $('#playerList'); box.innerHTML = '';
+  const names = Object.keys(DB.players);
+  if (!names.length) { box.innerHTML = '<p style="opacity:.7">Aucune joueuse.</p>'; return; }
+  names.forEach(n => {
+    const pl = DB.players[n], row = document.createElement('div'); row.className = 'prow';
+    row.innerHTML = `<span><b></b><br><small>⭐ ${pl.stars} · 🎄 ${pl.ornaments || 0} boules</small></span><button class="del">🗑️ Effacer</button>`;
+    row.querySelector('b').textContent = n + (n === NAME ? ' (en train de jouer)' : '');
+    const del = row.querySelector('.del'); let armed = false;
+    del.onclick = () => {
+      if (!armed) { armed = true; del.classList.add('arm'); del.textContent = 'Sûr ? Touche encore'; sfx.tap(); setTimeout(() => { armed = false; del.classList.remove('arm'); del.textContent = '🗑️ Effacer'; }, 4000); return; }
+      delete DB.players[n]; if (DB.current === n) DB.current = null; save(); sfx.bad();
+      if (n === NAME) { NAME = ''; P = null; R = null; setMusic(false); $('#setModal').classList.remove('on'); show('sWelcome'); $('#nameIn').value = ''; renderKnown(); say('Bonjour ! Moi, c’est Pluuume ! Comment t’appelles-tu ?'); }
+      else { renderPlayers(); renderKnown(); }
+    };
+    box.append(row);
+  });
+}
+$('#setBtn').onclick = () => { pickVoice(); renderPlayers(); $('#setModal').classList.add('on'); };
 $('#voiceSel').onchange = e => { S.voiceName = e.target.value; save(); pickVoice(); speak(fmt('Coucou {n}! Moi, c’est Pluuume. On joue ensemble?')); };
 $('#voiceTry').onclick = () => speak(fmt('Coucou {n}! Moi, c’est Pluuume. On joue ensemble?'));
 $('#setClose').onclick = () => { $('#setModal').classList.remove('on'); };
@@ -1489,12 +1630,81 @@ $('#magicBox').addEventListener('click', () => {
   const r = box.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 70);
   const now = new Date(), seed = now.getFullYear() * 400 + now.getMonth() * 31 + now.getDate();
   const [e, w] = SURPRISES[seed % SURPRISES.length], d = daysToXmas();
-  const pop = document.createElement('div'); pop.className = 'mb-pop'; pop.textContent = e; document.body.append(pop); setTimeout(() => pop.remove(), 2700);
+  const pop = document.createElement('div'); pop.className = 'mb-pop'; pop.textContent = e; pop.style.left = (r.left + r.width / 2) + 'px'; pop.style.top = Math.min(r.top, innerHeight - 200) + 'px'; document.body.append(pop); setTimeout(() => pop.remove(), 2700);
   const cd = d > 1 ? `Plus que ${d} dodos avant Noël, {n} !` : d === 1 ? 'Noël, c’est demain, {n} !' : d === 0 ? 'C’est Noël aujourd’hui, {n} ! Joyeux Noël !' : 'Joyeuses fêtes, {n} !';
   say(`${cd} La surprise du jour, c’est ${w} ! ${e}`, { mood: 'joy' });
   setTimeout(() => box.classList.remove('open'), 2600);
 });
 updateBox(); setInterval(updateBox, 60000);
+
+/* La boîte se pose toujours dans un espace libre, et se déplace au fil du jeu */
+const MB = { x: null, y: null, s: 1 };
+function mbObstacles(extra = '#fairy', skip) {
+  const sel = extra + ', ' + '.screen.on h1, .screen.on h2, .screen.on .iconbtn, .screen.on .dots, .screen.on .card, .screen.on .gtile, .screen.on h3.sec, .screen.on .btn, .screen.on .chip, .screen.on #treeWrap svg, .screen.on .bigstats > div, .screen.on footer, #bubble:not(.fade):not(:empty), #fsBtn:not(.hide), #abby.in, #abbyBub.on, .modal.on .card';
+  return [...document.querySelectorAll(sel)].filter(e => e !== skip).map(e => e.getBoundingClientRect()).filter(r => r.width && r.height && r.bottom > 0 && r.top < innerHeight)
+    .map(r => ({ l: r.left - 10, t: r.top - 10, r: r.right + 10, b: r.bottom + 10 }));
+}
+function mbOverlap(x, y, w, h, obs) { let a = 0; for (const o of obs) { const ix = Math.min(x + w, o.r) - Math.max(x, o.l), iy = Math.min(y + h, o.b) - Math.max(y, o.t); if (ix > 0 && iy > 0) a += ix * iy; } return a; }
+function placeBox(move) {
+  const box = $('#magicBox'); if (box.classList.contains('open')) return;
+  const obs = mbObstacles(), W0 = box.offsetWidth, H0 = box.offsetHeight, d = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+  let best = null, bestA = Infinity, bestS = 1;
+  for (const sc of [1, .8, .62]) {
+    const w = W0 * sc, h = H0 * sc;
+    if (!move && MB.x != null && MB.s === sc && MB.x + w < innerWidth && MB.y + h < innerHeight && mbOverlap(MB.x, MB.y, w, h, obs) === 0) return;
+    const free = [];
+    for (let y = 4; y <= innerHeight - h - 4; y += 14) for (let x = 4; x <= innerWidth - w - 4; x += 14) {
+      const a = mbOverlap(x, y, w, h, obs); if (a === 0) free.push([x, y]); if (a < bestA) { bestA = a; best = [x, y]; bestS = sc; }
+    }
+    if (!free.length) continue;
+    const top = free.filter(p => p[1] < innerHeight * .5), cand = top.length ? top : free, cur = MB.x != null ? [MB.x, MB.y] : null;
+    let p;
+    if (move && cur) { const far = cand.filter(q => d(q, cur) > 160); p = pick(far.length ? far : cand); }
+    else if (cur) p = cand.reduce((a, q) => d(q, cur) < d(a, cur) ? q : a);
+    else p = cand.reduce((a, q) => Math.abs(q[0] + w / 2 - innerWidth / 2) + q[1] * 3 < Math.abs(a[0] + w / 2 - innerWidth / 2) + a[1] * 3 ? q : a);
+    return setBox(p[0], p[1], sc);
+  }
+  if (best) setBox(best[0], best[1], bestS);   // aucun espace libre : la place qui gêne le moins
+}
+function setBox(x, y, sc) { MB.x = x; MB.y = y; MB.s = sc; const b = $('#magicBox'); b.style.left = x + 'px'; b.style.top = y + 'px'; b.style.setProperty('--s', sc); }
+/* Pluuume se promène : tailles différentes, parfois il ne fait que dépasser d'un bord (la tête en bas, comme un vrai paresseux !) */
+const PL = { x: 16, y: null, z: 150, rot: 0, flip: 1, peek: null };
+function plSet(x, y, z, rot, flip, peek) {
+  const f = $('#fairy'); const moved = Math.hypot(x - PL.x, y - (PL.y ?? y)) > 30;
+  Object.assign(PL, { x, y, z, rot, flip, peek });
+  f.style.left = x + 'px'; f.style.top = y + 'px'; f.style.setProperty('--fz', z + 'px'); f.style.setProperty('--rot', rot + 'deg'); f.style.setProperty('--flip', flip);
+  if (moved) { f.classList.add('fly'); clearTimeout(plSet.t); plSet.t = setTimeout(() => f.classList.remove('fly'), 1600); }
+}
+function plVisible(x, y, z) { return { l: Math.max(0, x), t: Math.max(0, y), r: Math.min(innerWidth, x + z), b: Math.min(innerHeight, y + z) }; }
+function placeFairy(force) {
+  const f = $('#fairy'), obs = mbObstacles('#magicBox', f);
+  const hits = (x, y, z) => { const v = plVisible(x, y, z); return mbOverlap(v.l, v.t, v.r - v.l, v.b - v.t, obs); };
+  if (!force && PL.y != null && hits(PL.x, PL.y, PL.z) === 0) return;
+  const maxZ = Math.min(210, Math.min(innerWidth, innerHeight) * .32);
+  const sizes = shuffle([80, 100, 120, 150, 180, 210].filter(z => z <= maxZ)).concat([64]);
+  const cur = [PL.x, PL.y ?? 0], far = (x, y) => Math.hypot(x - cur[0], y - cur[1]) > 140;
+  const tryFree = () => { for (const z of sizes) { const c = [];
+      for (let y = 6; y <= innerHeight - z - 6; y += 18) for (let x = 6; x <= innerWidth - z - 6; x += 18) if (hits(x, y, z) === 0 && far(x, y)) c.push([x, y]);
+      if (c.length) { const [x, y] = pick(c); plSet(x, y, z, 0, Math.random() < .5 ? -1 : 1, null); return true; } } return false; };
+  const tryPeek = () => { for (const side of shuffle(['top', 'left', 'right', 'bottom'])) for (const z of sizes) { const c = [], k = .5;
+      if (side === 'top' || side === 'bottom') { const y = side === 'top' ? -z * k : innerHeight - z * (1 - k); for (let x = 0; x <= innerWidth - z; x += 18) if (hits(x, y, z) === 0 && far(x, y)) c.push([x, y]); }
+      else { const x = side === 'left' ? -z * k : innerWidth - z * (1 - k); for (let y = 0; y <= innerHeight - z; y += 18) if (hits(x, y, z) === 0 && far(x, y)) c.push([x, y]); }
+      if (c.length) { const [x, y] = pick(c); const rot = { top: 180, bottom: 0, left: 90, right: -90 }[side]; plSet(x, y, z, rot, side === 'top' || side === 'bottom' ? (Math.random() < .5 ? -1 : 1) : 1, side); return true; } } return false; };
+  if (Math.random() < .4 ? (tryPeek() || tryFree()) : (tryFree() || tryPeek())) return;
+  let best = null;   // dernier recours : le bout de bord qui gêne le moins
+  for (let x = 0; x <= innerWidth - 64; x += 16) for (const [y, rot, side] of [[-32, 180, 'top'], [innerHeight - 32, 0, 'bottom']]) { const h = hits(x, y, 64); if (!best || h < best[0]) best = [h, x, y, rot, side]; }
+  plSet(best[1], best[2], 64, best[3], 1, best[4]);
+}
+let plT = null; const plSoon = (force, ms = 90) => { clearTimeout(plT); plT = setTimeout(() => { placeFairy(force); mbSoon(false, 950); }, ms); };
+(function plWander() { setTimeout(() => { if (!document.hidden) plSoon(true, 0); plWander(); }, rand(9, 16) * 1000); })();
+addEventListener('resize', () => plSoon(false, 220));
+addEventListener('scroll', () => plSoon(false, 140), { passive: true });
+setTimeout(() => plSoon(true, 0), 250);
+
+let mbT = null; const mbSoon = (move, ms = 90) => { clearTimeout(mbT); mbT = setTimeout(() => placeBox(move), ms); };
+addEventListener('resize', () => mbSoon(false, 200));
+addEventListener('scroll', () => mbSoon(false, 120), { passive: true });
+setTimeout(() => placeBox(false), 300);
 
 /* ---------------- Démarrage ---------------- */
 renderKnown();

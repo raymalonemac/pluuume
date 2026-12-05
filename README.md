@@ -2,7 +2,7 @@
 
 Un jeu de Noël en français pour les enfants de 7 ans qui apprennent à lire et à compter, pensé pour les enfants **dyslexiques**.
 
-Pluuume, un paresseux magique (prononcé « Pluuuuume ! »), guide l'enfant, l'appelle par son prénom et l'encourage. Abby, la golden retriever, passe dire bonjour de temps en temps. 🐶
+Pluuume, un paresseux magique (prononcé « Pluuuuume ! »), se promène sur l'écran, parle à l'enfant et l'encourage. Abby, la golden retriever, traverse l'écran et passe dire bonjour. 🐶 La boîte magique compte les dodos avant Noël et cache une surprise chaque jour.
 
 **▶️ Jouer :** https://raymalonemac.github.io/pluuume/
 
@@ -20,8 +20,8 @@ Pluuume, un paresseux magique (prononcé « Pluuuuume ! »), guide l'enfant, l'a
 - 📖 **Mots** : trouver la lettre manquante, puis écrire le mot
 
 **🎨 Dessiner**
-- 🌀 **Labyrinthe** : aider Abby à trouver son cadeau
-- 🦋 **Miroir** : dessiner l'autre moitié (sapin, étoile, papillon…)
+- 🌀 **Labyrinthe** : ramasser les os d'Abby puis trouver le cadeau (6×6 à 10×10)
+- 🦋 **Miroir** : dessiner à main levée l'autre moitié (sapin, étoile, papillon…)
 
 ### Le sillon magique ✨
 Inspiré des cahiers d'écriture « à sillons » : le tracé est creusé en 3D, le stylo magique est aimanté dans le sillon et le remplit d'encre gel pailletée. On part du point vert et on suit la flèche. L'enfant choisit la couleur sur la bande arc-en-ciel (ou l'encre 🌈) et la grosseur du stylo.
