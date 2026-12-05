@@ -1743,7 +1743,7 @@ ASK.dictee = (lv, el) => {
   // 2 et 3 chiffres dès le niveau 1 ; plus le niveau monte, plus il y a de 3 chiffres et de nombres difficiles (70-99)
   const three = Math.random() < [0, .45, .55, .75][lv];
   const pick2 = () => lv === 1 ? rand(10, 69) : Math.random() < .5 ? rand(70, 99) : rand(10, 99);
-  const pick3 = () => lv === 1 ? rand(1, 5) * 100 + rand(0, 69) : rand(100, 999);
+  const pick3 = () => lv === 3 ? rand(100, 999) : lv === 1 ? rand(1, 4) * 100 + rand(0, 69) : rand(100, 499);   // sous 500 pour l'instant, le niveau 3 va plus haut
   n = three ? pick3() : pick2();
   for (let g = 0; R.used.includes(n) && g < 10; g++) n = three ? pick3() : pick2();
   // au moins un nombre à 3 chiffres par partie
