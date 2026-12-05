@@ -1147,7 +1147,7 @@ ASK.calcul = (lv, el) => {
 };
 
 /* 3. Lettres jumelles */
-const MNEMO = { b: ['🍬', 'bonbon', 'bé'], d: ['🦃', 'dinde', 'dé'], p: ['🎅', 'père Noël', 'pé'], q: ['4️⃣', 'quatre', 'ku'], m: ['🧤', 'mitaine', 'èmme'], n: ['❄️', 'neige', 'ènne'] };
+const MNEMO = { b: ['🍬', 'bonbon', 'b'], d: ['🦃', 'dinde', 'd'], p: ['🎅', 'père Noël', 'p'], q: ['4️⃣', 'quatre', 'q'], m: ['🧤', 'mitaine', 'm'], n: ['❄️', 'neige', 'n'] };   // la voix dit elle-même « bé », « dé »…
 ASK.lettres = (lv, el) => {
   const set = lv === 1 ? ['b', 'd', 'p', 'q'] : lv === 2 ? ['b', 'd', 'p', 'q'] : ['b', 'd', 'p', 'q', 'm', 'n'];
   // niveau 1 : surtout b et d, avec quelques p et q mélangés
@@ -1480,7 +1480,7 @@ const GLYPH = {
   t: 'M46 28 L46 108 C46 118 54 122 64 118 M28 62 L66 62',
   u: 'M26 60 L26 98 C26 112 36 120 48 120 C62 120 74 112 74 98 M74 60 L74 120',
 };
-const LNAME = { a: 'a', b: 'bé', c: 'cé', d: 'dé', e: 'e', i: 'i', l: 'èl', m: 'èmme', n: 'ènne', o: 'o', p: 'pé', q: 'ku', s: 'èsse', t: 'té', u: 'u' };
+const LNAME = { a: 'a', b: 'b', c: 'c', d: 'd', e: 'e', i: 'i', l: 'l', m: 'm', n: 'n', o: 'o', p: 'p', q: 'q', s: 's', t: 't', u: 'u' };
 const LWORD = { a: ['👼', 'ange'], b: ['🍬', 'bonbon'], c: ['🎁', 'cadeau'], d: ['🦃', 'dinde'], e: ['🧝', 'elfe'], i: ['🏝️', 'île'], l: ['🌙', 'lune'], m: ['🧤', 'mitaine'],
   n: ['❄️', 'neige'], o: ['🧸', 'ours'], p: ['🎅', 'père Noël'], q: ['4️⃣', 'quatre'], s: ['🎄', 'sapin'], t: ['🛷', 'traîneau'], u: ['🦄', 'licorne'] };
 LWORD.u = ['🌌', 'univers'];
