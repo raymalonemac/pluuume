@@ -195,6 +195,7 @@ canvas.board{touch-action:none;border-radius:26px;background:linear-gradient(160
 .orn{transform-box:fill-box;transform-origin:center;animation:ornIn .6s cubic-bezier(.3,1.8,.5,1) both}
 @keyframes ornIn{from{transform:scale(0)}to{transform:scale(1)}}
 .twinkle{animation:tw 1.4s ease-in-out infinite alternate}
+.tlight{animation:tw 1.6s ease-in-out infinite alternate}
 @keyframes tw{from{opacity:.55}to{opacity:1}}
 .stat{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:2px dashed #f5d0fe}
 .stat:last-child{border:none}
@@ -1580,25 +1581,85 @@ ASK.parts = (lv, el) => {
 /* =========================================================
    LE SAPIN MAGIQUE (progrès)
    ========================================================= */
-const ORN = [[200, 92], [180, 125], [222, 130], [158, 165], [200, 160], [244, 168], [140, 205], [182, 200], [226, 206], [262, 200],
-  [124, 245], [164, 240], [204, 248], [244, 240], [282, 246], [108, 290], [146, 288], [188, 292], [230, 286], [270, 292], [304, 288], [168, 330], [212, 332], [252, 326]];
-const OC = ['#ef4444', '#fbbf24', '#ff4fa3', '#a855f7', '#2dd4bf', '#60a5fa'];
+/* Le sapin, inspiré du vrai sapin de la maison : sapin bien fourni dans un panier d'osier,
+   plein de petites lumières blanc chaud, flocons blancs et dorés, branches de perles roses,
+   boules bordeaux, rose poudré pailleté, blanc nacré, or rose et framboise. */
+function seeded(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+const TREE_TOP = 46, TREE_BOT = 392, CX = 200;
+const hw = y => 14 + (y - TREE_TOP) * .5;                      // demi-largeur du sapin à la hauteur y
+const ORN = (() => {                                            // 24 places pour les boules, rangée par rangée
+  const rnd = seeded(24), rows = [[100, 1], [140, 2], [182, 3], [222, 3], [262, 4], [304, 5], [350, 6]], out = [];
+  rows.forEach(([y, n]) => { for (let i = 0; i < n; i++) { const span = hw(y) * .72, x = n === 1 ? CX : CX - span + (2 * span) * i / (n - 1); out.push([x + (rnd() - .5) * 14, y + (rnd() - .5) * 12]); } });
+  return out;
+})();
+const BAUBLES = [ // [clair, foncé, pailleté]
+  ['#c2416b', '#6d1530', 0], ['#f6d2cf', '#c98f8c', 1], ['#ffffff', '#cfc6bb', 0], ['#ecc3b5', '#a86c5c', 1],
+  ['#ff6b9a', '#9d1145', 0], ['#a3485f', '#4f0f22', 0], ['#f3dfe0', '#b9969a', 1], ['#d36a6a', '#7a2121', 0]];
+let TREE_STATIC = null;
+function treeStatic() {
+  if (TREE_STATIC) return TREE_STATIC;
+  const rnd = seeded(2026); let out = '';
+  // silhouette en étages, bords en aiguilles
+  const tiers = 7, pts = [];
+  for (let t = 0; t <= tiers; t++) {
+    const y = TREE_TOP + (TREE_BOT - TREE_TOP) * t / tiers;
+    if (t > 0) { pts.push([CX - hw(y) * 1.02, y]); pts.push([CX - hw(y) * .8, y - 10]); }
+  }
+  let left = `M${CX} ${TREE_TOP - 18} `;
+  for (let y = TREE_TOP - 8; y <= TREE_BOT; y += 7) { const w = hw(y) * (.86 + rnd() * .2) * (1 + .12 * Math.sin((y - TREE_TOP) / 52 * Math.PI * 2)); left += `L${(CX - w).toFixed(1)} ${(y + rnd() * 4).toFixed(1)} L${(CX - w * .9).toFixed(1)} ${(y + 4).toFixed(1)} `; }
+  let right = '';
+  for (let y = TREE_BOT; y >= TREE_TOP - 8; y -= 7) { const w = hw(y) * (.86 + rnd() * .2) * (1 + .12 * Math.sin((y - TREE_TOP) / 52 * Math.PI * 2)); right += `L${(CX + w * .9).toFixed(1)} ${(y + 4).toFixed(1)} L${(CX + w).toFixed(1)} ${(y + rnd() * 4).toFixed(1)} `; }
+  out += `<path d="${left}${right}Z" fill="url(#tFir)"/>`;
+  // touffes d'aiguilles (texture)
+  const greens = ['#0f3a22', '#174d2e', '#1f5e38', '#2b7044', '#356f45'];
+  for (let i = 0; i < 950; i++) {
+    const y = TREE_TOP + rnd() * (TREE_BOT - TREE_TOP), w = hw(y) * .97, x = CX + (rnd() * 2 - 1) * w, dir = x < CX ? -1 : 1, L = 6 + rnd() * 10;
+    out += `<path d="M${x.toFixed(1)} ${y.toFixed(1)} l${(dir * L).toFixed(1)} ${(L * .45).toFixed(1)}" stroke="${greens[Math.floor(rnd() * greens.length)]}" stroke-width="${(1.4 + rnd() * 1.6).toFixed(1)}" stroke-linecap="round" opacity="${(.5 + rnd() * .5).toFixed(2)}"/>`;
+  }
+  // flocons blancs et dorés
+  const flake = (x, y, r, c) => { let d = ''; for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3, ex = x + Math.cos(a) * r, ey = y + Math.sin(a) * r; d += `M${x} ${y} L${ex.toFixed(1)} ${ey.toFixed(1)} M${(x + Math.cos(a) * r * .55 + Math.cos(a + .6) * r * .3).toFixed(1)} ${(y + Math.sin(a) * r * .55 + Math.sin(a + .6) * r * .3).toFixed(1)} L${(x + Math.cos(a) * r * .55).toFixed(1)} ${(y + Math.sin(a) * r * .55).toFixed(1)} L${(x + Math.cos(a) * r * .55 + Math.cos(a - .6) * r * .3).toFixed(1)} ${(y + Math.sin(a) * r * .55 + Math.sin(a - .6) * r * .3).toFixed(1)} `; }
+    return `<path d="${d}" stroke="${c}" stroke-width="2.2" fill="none" stroke-linecap="round" opacity=".95"/>`; };
+  [[172, 120, 11, '#f5d48a'], [236, 170, 9, '#fff'], [150, 232, 10, '#fff'], [258, 250, 13, '#f5d48a'], [214, 300, 12, '#f8f1e4'], [128, 330, 9, '#f5d48a'], [282, 338, 10, '#fff']]
+    .forEach(([x, y, r, c]) => out += flake(x, y, r, c));
+  // branches de perles roses
+  const sprig = (x, y, a) => { let s = `<path d="M${x} ${y} l${(Math.cos(a) * 26).toFixed(1)} ${(Math.sin(a) * 26).toFixed(1)}" stroke="#8a6a52" stroke-width="1.4"/>`;
+    for (let k = 0; k < 7; k++) { const t = .25 + k * .12, bx = x + Math.cos(a) * 26 * t + Math.cos(a + 1.57) * (k % 2 ? 5 : -5), by = y + Math.sin(a) * 26 * t + Math.sin(a + 1.57) * (k % 2 ? 5 : -5);
+      s += `<circle cx="${bx.toFixed(1)}" cy="${by.toFixed(1)}" r="${(2.6 + (k % 3) * .5).toFixed(1)}" fill="url(#tPearl)"/>`; } return s; };
+  [[184, 96, -.9], [226, 144, -.4], [160, 196, -2.4], [252, 212, -.3], [190, 262, -1.2], [116, 292, -2.6], [268, 296, -.6], [176, 364, -1.9], [292, 372, -.5]].forEach(([x, y, a]) => out += sprig(x, y, a));
+  // guirlande lumineuse : petites lumières blanc chaud qui scintillent
+  for (let i = 0; i < 150; i++) {
+    const y = TREE_TOP + 6 + rnd() * (TREE_BOT - TREE_TOP - 10), x = CX + (rnd() * 2 - 1) * hw(y) * .92;
+    out += `<g class="tlight" style="animation-delay:${(-rnd() * 3).toFixed(2)}s"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="url(#tGlow)"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="1.9" fill="#fffbe6"/></g>`;
+  }
+  return TREE_STATIC = out;
+}
 function treeSVG(count, isNew) {
   const full = count >= 24;
   let o = '';
   for (let i = 0; i < Math.min(24, count); i++) {
-    const [x, y] = ORN[i], c = OC[i % OC.length];
+    const [x, y] = ORN[i], [c1, c2, glit] = BAUBLES[i % BAUBLES.length], r = 11 + (i % 3);
     const delay = isNew && i === count - 1 ? .3 : i * .04;
-    o += `<g class="orn" style="animation-delay:${delay}s"><circle cx="${x}" cy="${y}" r="11" fill="${c}"/><circle cx="${x - 3.5}" cy="${y - 3.5}" r="3.5" fill="#fff" opacity=".7"/><rect x="${x - 3}" y="${y - 15}" width="6" height="5" rx="1" fill="#fcd34d"/></g>`;
+    o += `<g class="orn" style="animation-delay:${delay}s"><path d="M${x} ${y - r - 6} q0 -5 4 -7" stroke="#c9a227" stroke-width="1" fill="none"/>
+      <circle cx="${x}" cy="${y}" r="${r}" fill="url(#b${i % BAUBLES.length})"/>
+      ${glit ? [0, 1, 2, 3, 4, 5].map(k => `<circle cx="${(x + Math.cos(k * 1.1 + i) * r * .55).toFixed(1)}" cy="${(y + Math.sin(k * 1.1 + i) * r * .55).toFixed(1)}" r=".9" fill="#fff" opacity=".8"/>`).join('') : ''}
+      <ellipse cx="${x - r * .35}" cy="${y - r * .38}" rx="${r * .3}" ry="${r * .18}" fill="#fff" opacity=".55" transform="rotate(-30 ${x - r * .35} ${y - r * .38})"/>
+      <rect x="${x - 3.5}" y="${y - r - 4}" width="7" height="5" rx="1.2" fill="#d4af37"/></g>`;
   }
-  return `<svg viewBox="0 0 400 420">
-    <rect x="180" y="355" width="40" height="45" rx="6" fill="#92400e"/>
-    <path d="M200 50 L270 140 L245 140 L310 230 L280 230 L345 340 L55 340 L120 230 L90 230 L155 140 L130 140 Z" fill="#16a34a" stroke="#15803d" stroke-width="5" stroke-linejoin="round"/>
-    <path d="M150 150 Q200 175 255 145 M118 238 Q200 270 285 235 M95 320 Q200 345 312 318" stroke="#fde68a" stroke-width="4" fill="none" stroke-dasharray="2 10" stroke-linecap="round"/>
+  const defs = BAUBLES.map(([c1, c2], k) => `<radialGradient id="b${k}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></radialGradient>`).join('');
+  return `<svg viewBox="0 0 400 470"><defs>${defs}
+      <linearGradient id="tFir" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1f5a35"/><stop offset=".55" stop-color="#143f26"/><stop offset="1" stop-color="#0b2a18"/></linearGradient>
+      <radialGradient id="tGlow"><stop offset="0" stop-color="#fff6c8" stop-opacity="1"/><stop offset=".35" stop-color="#ffe27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd54a" stop-opacity="0"/></radialGradient>
+      <radialGradient id="tPearl" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e8b9bf"/></radialGradient>
+      <pattern id="wicker" width="14" height="10" patternUnits="userSpaceOnUse"><rect width="14" height="10" fill="#b08a5f"/><path d="M0 5 Q3.5 0 7 5 T14 5" stroke="#d8b98c" stroke-width="2.4" fill="none"/><path d="M0 10 Q3.5 5 7 10 T14 10" stroke="#8a6640" stroke-width="1.2" fill="none" opacity=".6"/></pattern>
+      <radialGradient id="tHalo" cx="50%" cy="55%" r="55%"><stop offset="0" stop-color="#fff2b3" stop-opacity=".45"/><stop offset="1" stop-color="#fff2b3" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="200" cy="240" rx="200" ry="230" fill="url(#tHalo)"/>
+    <ellipse cx="200" cy="462" rx="120" ry="8" fill="rgba(59,7,100,.2)"/>
+    ${treeStatic()}
     ${o}
-    <path class="${full ? 'twinkle' : ''}" d="M200 16 L209 40 L234 41 L214 56 L221 80 L200 66 L179 80 L186 56 L166 41 L191 40 Z" fill="${full ? '#fbbf24' : '#fff'}" opacity="${full ? 1 : .45}" stroke="#f59e0b" stroke-width="2"/>
-    <rect x="130" y="372" width="34" height="28" rx="4" fill="#ff4fa3"/><rect x="144" y="372" width="6" height="28" fill="#fff"/>
-    <rect x="236" y="368" width="40" height="32" rx="4" fill="#a855f7"/><rect x="253" y="368" width="6" height="32" fill="#fde68a"/>
+    <path d="M126 392 L274 392 L262 458 L138 458 Z" fill="url(#wicker)" stroke="#7a5a37" stroke-width="2"/>
+    <path d="M122 390 Q200 380 278 390 L278 400 Q200 392 122 400 Z" fill="#c9a274" stroke="#7a5a37" stroke-width="1.5"/>
+    <path class="${full ? 'twinkle' : ''}" d="M200 6 L208 28 L231 29 L213 43 L219 66 L200 53 L181 66 L187 43 L169 29 L192 28 Z" fill="${full ? '#fbbf24' : '#fff'}" opacity="${full ? 1 : .35}" stroke="#f59e0b" stroke-width="2"/>
   </svg>`;
 }
 function tree(isNew) {
