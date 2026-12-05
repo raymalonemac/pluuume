@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#c77dff">
+<meta name="referrer" content="no-referrer">
 <title>La Magie de Pluuume</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -95,7 +96,7 @@ canvas.board{touch-action:none;border-radius:26px;background:linear-gradient(160
 @keyframes mbPop{15%{opacity:1;transform:translate(-50%,70px) scale(1.25)}75%{opacity:1;transform:translate(-50%,80px) scale(1)}100%{opacity:0;transform:translate(-50%,40px) scale(.6)}}
 @media (max-width:600px){#magicBox{width:100px;height:82px}#magicBox svg{width:100px;height:80px}}
 .bones{display:inline-block;background:#fff7e6;border:3px solid #f59e0b;border-radius:999px;padding:0 12px;font-size:.8em;margin-left:6px}
-#abbyWalk{position:fixed;left:-260px;top:calc(100vh - 150px);width:180px;height:133px;z-index:43;cursor:pointer;display:none;transform:scaleX(var(--dir,1));filter:drop-shadow(0 8px 8px rgba(59,7,100,.25))}
+#abbyWalk{position:fixed;left:-260px;top:calc(100vh - 150px);width:190px;height:135px;z-index:43;cursor:pointer;display:none;transform:scaleX(var(--dir,1));filter:drop-shadow(0 8px 8px rgba(59,7,100,.25))}
 #abbyWalk.on{display:block}
 #abbyWalk svg{width:100%;height:100%;overflow:visible}
 #abbyWalk .w-leg{transform-box:fill-box;transform-origin:50% 8%;animation:wleg .42s ease-in-out infinite alternate}
@@ -103,8 +104,8 @@ canvas.board{touch-action:none;border-radius:26px;background:linear-gradient(160
 @keyframes wleg{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
 #abbyWalk .w-body{animation:wbob .21s ease-in-out infinite alternate}
 @keyframes wbob{to{transform:translateY(-4px)}}
-#abbyWalk .w-tail{transform-origin:52px 76px;animation:wag .2s ease-in-out infinite alternate}
-#abbyWalk .w-head{transform-origin:160px 70px;animation:whead .42s ease-in-out infinite alternate}
+#abbyWalk .w-tail{transform-origin:58px 84px;animation:wag .2s ease-in-out infinite alternate}
+#abbyWalk .w-head{transform-origin:164px 72px;animation:whead .42s ease-in-out infinite alternate}
 @keyframes whead{from{transform:rotate(-3deg)}to{transform:rotate(4deg)}}
 #abbyWalk .w-ear{transform-box:fill-box;transform-origin:50% 5%;animation:ear .42s ease-in-out infinite alternate}
 #abbyWalk.stop .w-leg,#abbyWalk.stop .w-body{animation-play-state:paused}
@@ -116,6 +117,7 @@ canvas.board{touch-action:none;border-radius:26px;background:linear-gradient(160
 .prow .del{font-family:inherit;font-size:.85em;font-weight:700;border:3px solid #fecdd3;background:#fff;color:#be123c;border-radius:999px;padding:6px 14px;cursor:pointer;white-space:nowrap}
 .prow .del.arm{background:#e11d48;color:#fff;border-color:#e11d48}
 #setModal .card{max-height:90vh;overflow:auto}
+.btn.playbig{font-size:2.2em;padding:28px 60px;align-self:center;margin:30px 0 10px;animation:bob 2.4s ease-in-out infinite}
 .gcard{position:relative;border:none;font-family:inherit;color:var(--deep);text-align:left;cursor:pointer;
   background:#fff;border-radius:28px;padding:18px 18px 16px 104px;min-height:120px;
   box-shadow:0 7px 0 var(--c,#f472b6),0 12px 24px rgba(76,29,149,.25);transition:transform .15s}
@@ -458,98 +460,97 @@ footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
 <div id="abby" aria-label="Abby la golden retriever">
   <svg viewBox="0 0 200 200">
     <defs>
-      <radialGradient id="aFur" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#ffe2a8"/><stop offset=".5" stop-color="#f4b24c"/><stop offset="1" stop-color="#c47a18"/></radialGradient>
-      <radialGradient id="aEar" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#e39a37"/><stop offset="1" stop-color="#8f5210"/></radialGradient>
-      <radialGradient id="aMuz" cx="45%" cy="30%" r="70%"><stop offset="0" stop-color="#fff6e2"/><stop offset="1" stop-color="#f1cd8c"/></radialGradient>
-      <radialGradient id="aNose" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#5b3a2a"/><stop offset="1" stop-color="#140904"/></radialGradient>
-      <radialGradient id="aEye" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#8a5a2b"/><stop offset=".55" stop-color="#3a1f0c"/><stop offset="1" stop-color="#120802"/></radialGradient>
-      <radialGradient id="aBell" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#fbbf24"/><stop offset="1" stop-color="#a16207"/></radialGradient>
-      <linearGradient id="aAnt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7793f"/><stop offset="1" stop-color="#6b3b14"/></linearGradient>
-      <linearGradient id="aCol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4ade80"/><stop offset="1" stop-color="#15803d"/></linearGradient>
+      <radialGradient id="aFur" cx="45%" cy="30%" r="75%"><stop offset="0" stop-color="#fdf6e8"/><stop offset=".55" stop-color="#f1dfbd"/><stop offset="1" stop-color="#d6b583"/></radialGradient>
+      <radialGradient id="aEar" cx="40%" cy="20%" r="90%"><stop offset="0" stop-color="#f0d4a2"/><stop offset=".6" stop-color="#ddb67c"/><stop offset="1" stop-color="#b88c56"/></radialGradient>
+      <radialGradient id="aMuz" cx="50%" cy="30%" r="70%"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#efdcb8"/></radialGradient>
+      <radialGradient id="aNose" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#4a3a33"/><stop offset="1" stop-color="#120c09"/></radialGradient>
+      <radialGradient id="aEye" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#6b3f1c"/><stop offset=".6" stop-color="#2a160a"/><stop offset="1" stop-color="#0d0603"/></radialGradient>
+      <linearGradient id="aCol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient>
+      <radialGradient id="aChest" cx="50%" cy="10%" r="90%"><stop offset="0" stop-color="#fffaf0"/><stop offset=".6" stop-color="#f3e2c3"/><stop offset="1" stop-color="#d9bb8c"/></radialGradient>
     </defs>
-    <!-- tail (behind) -->
-    <g class="a-tail"><path d="M150 168 Q186 150 182 112 Q178 100 172 108 Q176 140 146 156 Z" fill="url(#aFur)"/><path d="M176 112 Q181 104 184 112" stroke="#ffe2a8" stroke-width="3" fill="none" stroke-linecap="round"/></g>
-    <!-- chest -->
-    <ellipse cx="100" cy="176" rx="56" ry="40" fill="url(#aFur)"/>
-    <ellipse cx="100" cy="182" rx="30" ry="26" fill="url(#aMuz)" opacity=".7"/>
+    <!-- feathered tail (behind) -->
+    <g class="a-tail"><path d="M150 168 C172 160 188 140 186 112 C180 118 178 108 172 116 C170 108 164 116 162 112 C164 136 154 150 144 158 Z" fill="url(#aFur)"/>
+      <path d="M176 120 Q182 132 176 144 M168 122 Q172 136 164 148" stroke="#fffaf0" stroke-width="2" fill="none" opacity=".8" stroke-linecap="round"/></g>
+    <!-- fluffy feathered chest -->
+    <path d="M44 200 C40 168 52 140 70 126 L130 126 C148 140 160 168 156 200 Z" fill="url(#aChest)"/>
+    <path d="M70 150 Q78 162 74 176 M86 146 Q92 160 88 178 M100 148 Q104 164 100 182 M114 146 Q110 160 114 178 M130 150 Q122 162 126 176" stroke="#fffaf0" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".9"/>
+    <path d="M62 158 Q70 170 66 184 M138 158 Q130 170 134 184" stroke="#d9bb8c" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>
+    <!-- purple collar + tag -->
+    <path d="M64 124 Q100 140 136 124 L138 134 Q100 152 62 134 Z" fill="url(#aCol)"/>
+    <g class="a-bell"><path d="M95 143 Q100 139 105 143 L105 147 Q100 151 95 147 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><circle cx="100" cy="155" r="5.5" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/></g>
     <g class="a-head">
-      <!-- antlers -->
-      <g fill="none" stroke="url(#aAnt)" stroke-width="6" stroke-linecap="round">
-        <path d="M70 46 Q60 22 44 14 M60 32 Q48 34 40 28 M54 22 Q52 10 58 2"/>
-        <path d="M130 46 Q140 22 156 14 M140 32 Q152 34 160 28 M146 22 Q148 10 142 2"/>
-      </g>
-      <path d="M64 50 Q100 32 136 50" stroke="#ef4444" stroke-width="6" fill="none" stroke-linecap="round"/>
-      <!-- ears -->
-      <path class="a-ear" d="M58 56 Q28 62 34 116 Q48 126 64 102 Z" fill="url(#aEar)"/>
-      <path class="a-ear r" d="M142 56 Q172 62 166 116 Q152 126 136 102 Z" fill="url(#aEar)"/>
-      <!-- head -->
-      <ellipse cx="100" cy="86" rx="46" ry="43" fill="url(#aFur)"/>
-      <ellipse cx="100" cy="62" rx="20" ry="10" fill="#ffe8bd" opacity=".6"/>
-      <!-- eyes -->
-      <g class="eye"><ellipse cx="82" cy="80" rx="8" ry="9" fill="url(#aEye)"/><circle cx="79" cy="76.5" r="3" fill="#fff"/><circle cx="85" cy="84" r="1.3" fill="#fff" opacity=".8"/></g>
-      <g class="eye"><ellipse cx="118" cy="80" rx="8" ry="9" fill="url(#aEye)"/><circle cx="115" cy="76.5" r="3" fill="#fff"/><circle cx="121" cy="84" r="1.3" fill="#fff" opacity=".8"/></g>
-      <path class="a-brow" d="M72 67 Q81 62 90 67 M110 67 Q119 62 128 67" stroke="#a8620f" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <!-- muzzle -->
-      <ellipse cx="100" cy="106" rx="27" ry="21" fill="url(#aMuz)"/>
+      <!-- long droopy ears -->
+      <path class="a-ear" d="M60 50 C40 52 30 86 34 116 C36 134 52 140 62 126 C70 112 72 82 68 58 Z" fill="url(#aEar)"/>
+      <path class="a-ear r" d="M140 50 C160 52 170 86 166 116 C164 134 148 140 138 126 C130 112 128 82 132 58 Z" fill="url(#aEar)"/>
+      <!-- broad head -->
+      <path d="M100 22 C132 22 152 46 152 76 C152 98 144 112 132 122 L68 122 C56 112 48 98 48 76 C48 46 68 22 100 22 Z" fill="url(#aFur)"/>
+      <ellipse cx="100" cy="44" rx="26" ry="12" fill="#fffaf0" opacity=".55"/>
+      <!-- soft tan brows & stop -->
+      <ellipse class="a-brow" cx="78" cy="66" rx="11" ry="5" fill="#e0bd86" opacity=".55"/>
+      <ellipse class="a-brow" cx="122" cy="66" rx="11" ry="5" fill="#e0bd86" opacity=".55"/>
+      <path d="M100 60 L100 84" stroke="#d9b886" stroke-width="3" opacity=".45" stroke-linecap="round"/>
+      <!-- almond eyes -->
+      <g class="eye"><path d="M70 80 Q79 71 89 79 Q80 87 70 80 Z" fill="url(#aEye)"/><circle cx="82" cy="78" r="1.8" fill="#fff"/></g>
+      <g class="eye"><path d="M130 80 Q121 71 111 79 Q120 87 130 80 Z" fill="url(#aEye)"/><circle cx="118" cy="78" r="1.8" fill="#fff"/></g>
+      <path d="M69 79 Q79 73 90 78 M131 79 Q121 73 110 78" stroke="#8a6a46" stroke-width="1.4" fill="none" opacity=".6"/>
+      <!-- long muzzle -->
+      <path d="M74 92 C74 84 86 82 100 82 C114 82 126 84 126 92 C130 112 120 128 100 128 C80 128 70 112 74 92 Z" fill="url(#aMuz)"/>
       <g class="a-mouth">
-        <path class="a-tongue" d="M92 114 Q92 136 100 136 Q108 136 108 114 Z" fill="#f472b6"/>
-        <path d="M100 118 L100 130" stroke="#db2777" stroke-width="1.6"/>
+        <path class="a-tongue" d="M93 120 Q93 134 100 134 Q107 134 107 120 Z" fill="#f49bb6"/>
       </g>
-      <path d="M100 104 L100 112 M100 112 Q90 121 83 113 M100 112 Q110 121 117 113" stroke="#3b1d0a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-      <ellipse cx="100" cy="99" rx="11" ry="8" fill="url(#aNose)"/>
-      <ellipse cx="96" cy="96" rx="3.5" ry="2" fill="#fff" opacity=".55"/>
-      <circle cx="74" cy="106" r="6" fill="#fb7185" opacity=".3"/><circle cx="126" cy="106" r="6" fill="#fb7185" opacity=".3"/>
+      <path d="M100 106 L100 116 M100 116 Q92 124 82 118 M100 116 Q108 124 118 118" stroke="#3b2a20" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <path d="M86 96 Q100 89 114 96 Q117 106 100 110 Q83 106 86 96 Z" fill="url(#aNose)"/>
+      <ellipse cx="94" cy="96" rx="4" ry="2" fill="#fff" opacity=".4"/>
+      <circle cx="82" cy="108" r="1" fill="#b8996e"/><circle cx="86" cy="112" r="1" fill="#b8996e"/><circle cx="118" cy="108" r="1" fill="#b8996e"/><circle cx="114" cy="112" r="1" fill="#b8996e"/>
     </g>
-    <!-- collar + bell -->
-    <path d="M62 132 Q100 150 138 132 L138 143 Q100 161 62 143 Z" fill="url(#aCol)"/>
-    <g class="a-bell"><circle cx="100" cy="156" r="9" fill="url(#aBell)" stroke="#a16207" stroke-width="1.2"/><path d="M94 158 L106 158" stroke="#a16207" stroke-width="2"/><circle cx="100" cy="161" r="1.8" fill="#713f12"/></g>
-    <!-- paws -->
-    <g class="a-pawL"><ellipse cx="62" cy="190" rx="22" ry="14" fill="url(#aFur)"/><path d="M53 186 L53 196 M62 185 L62 197 M71 186 L71 196" stroke="#a8620f" stroke-width="2.2" stroke-linecap="round"/></g>
-    <g class="a-pawR"><ellipse cx="138" cy="190" rx="22" ry="14" fill="url(#aFur)"/><path d="M129 186 L129 196 M138 185 L138 197 M147 186 L147 196" stroke="#a8620f" stroke-width="2.2" stroke-linecap="round"/></g>
+    <!-- fluffy paws -->
+    <g class="a-pawL"><ellipse cx="66" cy="190" rx="20" ry="13" fill="url(#aChest)"/><path d="M58 186 L58 196 M66 185 L66 197 M74 186 L74 196" stroke="#cfae7c" stroke-width="2" stroke-linecap="round"/></g>
+    <g class="a-pawR"><ellipse cx="134" cy="190" rx="20" ry="13" fill="url(#aChest)"/><path d="M126 186 L126 196 M134 185 L134 197 M142 186 L142 196" stroke="#cfae7c" stroke-width="2" stroke-linecap="round"/></g>
   </svg>
 </div>
 <div id="abbyBub"></div>
 <!-- ========== ABBY qui se promène (vue de côté, 3D) ========== -->
 <div id="abbyWalk" aria-label="Abby se promène">
-  <svg viewBox="0 0 230 170">
+  <svg viewBox="0 0 240 170">
     <defs>
-      <radialGradient id="wFur" cx="40%" cy="25%" r="80%"><stop offset="0" stop-color="#ffe2a8"/><stop offset=".55" stop-color="#f4b24c"/><stop offset="1" stop-color="#c47a18"/></radialGradient>
-      <linearGradient id="wLegN" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f7c46a"/><stop offset="1" stop-color="#d08a26"/></linearGradient>
-      <linearGradient id="wLegF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#d9962f"/><stop offset="1" stop-color="#a8650f"/></linearGradient>
-      <radialGradient id="wMuz" cx="45%" cy="30%" r="70%"><stop offset="0" stop-color="#fff6e2"/><stop offset="1" stop-color="#f1cd8c"/></radialGradient>
-      <radialGradient id="wEar" cx="35%" cy="25%" r="85%"><stop offset="0" stop-color="#e39a37"/><stop offset="1" stop-color="#8f5210"/></radialGradient>
-      <radialGradient id="wBell" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#fbbf24"/><stop offset="1" stop-color="#a16207"/></radialGradient>
+      <radialGradient id="wFur" cx="45%" cy="25%" r="80%"><stop offset="0" stop-color="#fdf6e8"/><stop offset=".55" stop-color="#f1dfbd"/><stop offset="1" stop-color="#d3b17e"/></radialGradient>
+      <linearGradient id="wLegN" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fbf0dc"/><stop offset="1" stop-color="#e2c697"/></linearGradient>
+      <linearGradient id="wLegF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e4cba0"/><stop offset="1" stop-color="#c4a271"/></linearGradient>
+      <radialGradient id="wMuz" cx="45%" cy="30%" r="70%"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#ecd6ae"/></radialGradient>
+      <radialGradient id="wEar" cx="35%" cy="20%" r="90%"><stop offset="0" stop-color="#efd09c"/><stop offset="1" stop-color="#bf935c"/></radialGradient>
+      <linearGradient id="wCol" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient>
     </defs>
-    <ellipse class="w-shadow" cx="112" cy="162" rx="78" ry="7" fill="rgba(59,7,100,.25)"/>
+    <ellipse class="w-shadow" cx="118" cy="163" rx="84" ry="6" fill="rgba(59,7,100,.25)"/>
     <g class="w-body">
       <!-- far legs -->
-      <g class="w-leg lf1"><path d="M66 96 Q60 124 62 150 Q62 157 70 157 L78 157 Q82 155 78 150 L80 98 Z" fill="url(#wLegF)"/></g>
-      <g class="w-leg lf2"><path d="M146 96 Q144 124 146 150 Q146 157 154 157 L162 157 Q166 155 162 150 L160 98 Z" fill="url(#wLegF)"/></g>
-      <!-- tail -->
-      <g class="w-tail"><path d="M50 80 Q20 70 14 40 Q12 30 20 36 Q28 62 54 70 Z" fill="url(#wFur)"/><path d="M16 38 Q12 46 22 52 M20 50 Q14 58 26 60" stroke="#ffe2a8" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+      <g class="w-leg lf1"><path d="M70 98 Q64 126 66 152 Q66 158 74 158 L82 158 Q86 156 82 151 L84 100 Z" fill="url(#wLegF)"/></g>
+      <g class="w-leg lf2"><path d="M154 98 Q152 126 154 152 Q154 158 162 158 L170 158 Q174 156 170 151 L168 100 Z" fill="url(#wLegF)"/></g>
+      <!-- long feathered tail -->
+      <g class="w-tail"><path d="M56 80 C36 76 16 82 4 98 C12 96 14 102 22 100 C20 108 30 104 34 106 C38 98 48 92 58 90 Z" fill="url(#wFur)"/>
+        <path d="M12 98 Q8 106 14 112 M22 100 Q20 110 28 114 M32 104 Q32 112 40 114" stroke="#fdf6e8" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>
       <!-- body -->
-      <ellipse cx="108" cy="88" rx="64" ry="34" fill="url(#wFur)"/>
-      <ellipse cx="112" cy="106" rx="44" ry="14" fill="#fcd58a" opacity=".7"/>
-      <path d="M60 74 Q100 56 150 70" stroke="#ffe8bd" stroke-width="6" fill="none" opacity=".5" stroke-linecap="round"/>
-      <!-- near legs -->
-      <g class="w-leg ln1"><path d="M58 92 Q52 122 54 150 Q54 158 63 158 L72 158 Q77 156 72 150 L76 96 Z" fill="url(#wLegN)"/><path d="M57 154 L57 158 M63 154 L63 159 M69 154 L69 158" stroke="#a8620f" stroke-width="1.6" stroke-linecap="round"/></g>
-      <g class="w-leg ln2"><path d="M140 94 Q136 122 138 150 Q138 158 147 158 L156 158 Q161 156 156 150 L158 96 Z" fill="url(#wLegN)"/><path d="M141 154 L141 158 M147 154 L147 159 M153 154 L153 158" stroke="#a8620f" stroke-width="1.6" stroke-linecap="round"/></g>
-      <!-- collar & bell -->
-      <path d="M150 66 Q160 90 176 92 L180 84 Q166 82 158 60 Z" fill="#16a34a"/>
-      <g class="a-bell" style="transform-origin:174px 92px"><circle cx="174" cy="98" r="6.5" fill="url(#wBell)" stroke="#a16207" stroke-width="1"/></g>
+      <ellipse cx="112" cy="86" rx="64" ry="30" fill="url(#wFur)"/>
+      <path d="M62 102 Q72 120 82 110 Q90 124 100 112 Q110 126 120 112 Q130 124 140 110 Q150 120 158 104" fill="#fbf0dc" stroke="#e7d0a6" stroke-width="1.5"/>
+      <path d="M66 70 Q110 56 160 66" stroke="#fffaf0" stroke-width="6" fill="none" opacity=".55" stroke-linecap="round"/>
+      <!-- near legs with feathering -->
+      <g class="w-leg ln1"><path d="M62 94 Q56 124 58 152 Q58 159 67 159 L76 159 Q81 157 76 151 L80 98 Z" fill="url(#wLegN)"/><path d="M62 110 Q52 118 58 130" stroke="#fdf6e8" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+      <g class="w-leg ln2"><path d="M146 96 Q142 124 144 152 Q144 159 153 159 L162 159 Q167 157 162 151 L164 98 Z" fill="url(#wLegN)"/><path d="M146 108 Q136 118 142 132" stroke="#fdf6e8" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+      <!-- fluffy chest -->
+      <path d="M150 64 Q172 70 178 92 Q172 110 160 112 Q166 100 156 96 Q160 108 148 106 Z" fill="#fbf0dc"/>
+      <!-- purple collar -->
+      <path d="M156 58 Q164 82 182 86 L186 78 Q170 74 164 54 Z" fill="url(#wCol)"/>
+      <g class="a-bell" style="transform-origin:180px 86px"><circle cx="180" cy="92" r="5" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/></g>
       <!-- head -->
       <g class="w-head">
-        <path d="M150 58 Q148 30 172 24 Q200 20 208 44 Q212 60 200 70 L170 78 Q152 76 150 58 Z" fill="url(#wFur)"/>
-        <ellipse cx="206" cy="62" rx="22" ry="14" fill="url(#wMuz)"/>
-        <ellipse cx="226" cy="56" rx="7" ry="5.5" fill="#2b1406"/><ellipse cx="224" cy="54" rx="2.4" ry="1.4" fill="#fff" opacity=".6"/>
-        <path d="M222 66 Q212 74 198 70" stroke="#3b1d0a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-        <path class="a-tongue" d="M204 70 Q204 86 210 86 Q216 86 214 71 Z" fill="#f472b6"/>
-        <g class="eye"><ellipse cx="186" cy="42" rx="5" ry="6" fill="#2b1406"/><circle cx="184.5" cy="40" r="1.8" fill="#fff"/></g>
-        <path d="M179 33 Q186 29 193 33" stroke="#a8620f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
-        <!-- antlers -->
-        <path d="M166 26 Q160 8 150 2 M160 14 Q150 14 146 10 M176 24 Q180 6 190 0 M180 12 Q188 12 194 8" stroke="#92400e" stroke-width="4.5" fill="none" stroke-linecap="round"/>
-        <path d="M160 30 Q172 20 184 26" stroke="#ef4444" stroke-width="4" fill="none" stroke-linecap="round"/>
-        <path class="w-ear" d="M168 30 Q150 34 152 66 Q160 72 168 62 Q174 46 168 30 Z" fill="url(#wEar)"/>
+        <ellipse cx="176" cy="46" rx="28" ry="24" fill="url(#wFur)"/>
+        <path d="M184 40 Q214 38 228 50 Q232 64 214 70 Q196 74 182 66 Z" fill="url(#wMuz)"/>
+        <path d="M226 46 Q234 48 234 54 Q232 60 224 58 Q220 52 226 46 Z" fill="#1a110c"/><ellipse cx="228" cy="49" rx="2.2" ry="1.2" fill="#fff" opacity=".5"/>
+        <path d="M228 62 Q214 70 198 66" stroke="#3b2a20" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path class="a-tongue" d="M206 68 Q206 82 212 82 Q218 82 216 69 Z" fill="#f49bb6"/>
+        <g class="eye"><path d="M184 38 Q190 32 197 37 Q190 43 184 38 Z" fill="#2a160a"/><circle cx="192" cy="36.5" r="1.3" fill="#fff"/></g>
+        <path d="M183 33 Q190 29 198 33" stroke="#d6b483" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+        <ellipse cx="170" cy="30" rx="14" ry="6" fill="#fffaf0" opacity=".5"/>
+        <path class="w-ear" d="M166 28 Q150 34 152 66 Q160 76 170 66 Q176 46 172 30 Z" fill="url(#wEar)"/>
       </g>
     </g>
   </svg>
@@ -560,8 +561,12 @@ footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
 <div class="modal" id="setModal">
   <div class="card">
     <h2>⚙️ Réglages</h2>
+    <div class="opt"><span>🎲 Jeux au hasard</span><div class="seg" data-k="random"><button data-v="1">Oui</button><button data-v="0">Non</button></div></div>
     <div class="opt"><span>🗣️ Voix de Pluuume</span><div class="seg" data-k="voice"><button data-v="1">Oui</button><button data-v="0">Non</button></div></div>
     <div class="opt"><span>🗣️ Voix de Google (féminine)</span><div class="seg" data-k="gvoice"><button data-v="1">Oui</button><button data-v="0">Non</button></div></div>
+    <div class="opt" style="flex-wrap:wrap"><span>🔑 Clé Google Cloud <small style="opacity:.7">(voix officielle, facultatif)</small></span>
+      <div class="seg" style="flex:1;min-width:220px;justify-content:flex-end"><input id="gkeyIn" type="password" autocomplete="off" placeholder="Colle ta clé API ici" style="font-family:inherit;flex:1;min-width:160px;padding:8px 12px;border-radius:14px;border:3px solid #e9d5ff"><button id="gkeyTry">▶︎ Tester</button></div></div>
+    <p id="gkeyMsg" style="font-size:.75em;margin:2px 0 6px;opacity:.85">La clé reste seulement sur cet appareil (jamais sur GitHub).</p>
     <div class="opt"><span>🎙️ Voix de l’appareil</span><div class="seg"><select id="voiceSel"></select><button id="voiceTry">▶︎ Essayer</button></div></div>
     <p style="font-size:.75em;margin:4px 0 8px;opacity:.8">Astuce iPhone / iPad : Réglages › Accessibilité › Contenu énoncé › Voix › Français, puis télécharge une voix « Améliorée » ou « Premium » (ex. Amélie). Elle sera utilisée si la voix de Google est à « Non » ou hors ligne.</p>
     <div class="opt"><span>🐢 Vitesse de la voix</span><div class="seg" data-k="slow"><button data-v="1">Lente</button><button data-v="0">Normale</button></div></div>
@@ -594,7 +599,7 @@ const STORE = 'etincelle_v1';
 let DB;
 try { DB = JSON.parse(localStorage.getItem(STORE)) || null; } catch (e) { DB = null; }
 if (!DB) DB = { players: {}, current: null, settings: {} };
-const S = Object.assign({ voice: 1, gvoice: 1, slow: 0, sfx: 1, music: 0, abby: 1, font: 'lexend', size: '1' }, DB.settings);
+const S = Object.assign({ gkey: '', random: 0, voice: 1, gvoice: 1, slow: 0, sfx: 1, music: 0, abby: 1, font: 'lexend', size: '1' }, DB.settings);
 DB.settings = S;
 function save() { try { localStorage.setItem(STORE, JSON.stringify(DB)); } catch (e) {} }
 let P = null;          // joueuse courante
@@ -692,11 +697,51 @@ function gNext() {
 function gError(chunk) { gFail++; const rest = [chunk, ...gQueue].join(' '); gQueue = []; $('#fairy').classList.remove('talk'); synthSpeak(rest, gWho); }
 GA.onplay = () => $('#fairy').classList.add('talk');
 GA.onended = () => gNext();
-GA.onerror = () => { if (GA.src) gError(decodeURIComponent((GA.src.split('&q=')[1] || '').replace(/\+/g, ' '))); };
+GA.onerror = () => { if (GA.src && GA.src.startsWith('https://translate')) gError(decodeURIComponent((GA.src.split('&q=')[1] || '').replace(/\+/g, ' '))); };
+/* iOS (Safari ET Chrome, qui utilise le moteur de Safari) : l'audio doit être « débloqué » par un toucher.
+   On joue un son silencieux au premier toucher pour pouvoir ensuite faire parler Pluuume. */
+const SILENT = (() => { const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, t) => [...t].forEach((c, i) => b[o + i] = c.charCodeAt(0));
+  w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVE'); w(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+  let s = ''; b.forEach(x => s += String.fromCharCode(x)); return 'data:audio/wav;base64,' + btoa(s); })();
+let audioUnlocked = false;
+function unlockAudio() { if (audioUnlocked) return; audioUnlocked = true; try { GA.src = SILENT; const p = GA.play(); if (p && p.catch) p.catch(() => { audioUnlocked = false; }); } catch (_) { audioUnlocked = false; } ac(); }
+addEventListener('pointerdown', unlockAudio, true); addEventListener('touchend', unlockAudio, true);
+
+/* Voix Google Cloud officielle (clé de l'utilisateur, gardée seulement sur cet appareil) : voix féminine du Québec */
+const CLOUD_VOICES = ['fr-CA-Neural2-A', 'fr-CA-Wavenet-A', 'fr-CA-Standard-A'];
+const cloudCache = new Map(); let cloudVoiceIdx = 0, cloudFail = 0, speakSeq = 0;
+async function cloudAudio(text) {
+  const key = text + '|' + (+S.slow); if (cloudCache.has(key)) return cloudCache.get(key);
+  while (cloudVoiceIdx < CLOUD_VOICES.length) {
+    const r = await fetch('https://texttospeech.googleapis.com/v1/text:synthesize?key=' + encodeURIComponent(S.gkey.trim()), {
+      method: 'POST', referrerPolicy: 'strict-origin-when-cross-origin', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ input: { text }, voice: { languageCode: 'fr-CA', name: CLOUD_VOICES[cloudVoiceIdx] }, audioConfig: { audioEncoding: 'MP3', speakingRate: +S.slow ? .82 : 1.0, pitch: 2 } }) });
+    if (r.ok) { const j = await r.json(); const url = 'data:audio/mpeg;base64,' + j.audioContent; if (cloudCache.size > 300) cloudCache.clear(); cloudCache.set(key, url); return url; }
+    const msg = await r.text().catch(() => '');
+    if (r.status === 400 && /voice|name/i.test(msg)) { cloudVoiceIdx++; continue; }   // voix pas offerte : on essaie la suivante
+    throw new Error('cloud ' + r.status + ' ' + msg.slice(0, 120));
+  }
+  throw new Error('no cloud voice');
+}
 let lastSpoken = '';
 function speak(text, who) {
   lastSpoken = text;
   if (!+S.voice) return;
+  const t = clean(text); if (!t) return;
+  const my = ++speakSeq;
+  if (S.gkey && S.gkey.trim() && cloudFail < 3 && navigator.onLine !== false) {
+    try { speechSynthesis.cancel(); } catch (_) {}
+    GA.pause(); gQueue = [];
+    cloudAudio(t).then(url => {
+      if (my !== speakSeq) return;
+      GA.src = url; GA.playbackRate = 1; const p = GA.play(); if (p && p.catch) p.catch(() => synthSpeak(text, who));
+    }).catch(e => { console.warn(e); cloudFail++; if (my === speakSeq) speakFree(text, who); });
+    return;
+  }
+  speakFree(text, who);
+}
+function speakFree(text, who) {
   const t = clean(text); if (!t) return;
   if (+S.gvoice && gFail < 3 && navigator.onLine !== false) {
     try { speechSynthesis.cancel(); } catch (_) {}
@@ -872,7 +917,15 @@ function menu(first) {
   $('#hello').textContent = `Bonjour ${NAME} ! ✨`;
   const d = daysToXmas();
   const gl = $('#gameList'); gl.innerHTML = '';
-  for (const [sec, title] of SECTIONS) {
+  if (+S.random) {
+    const left = (P.bag || []).filter(k => GAMES[k]).length || Object.keys(GAMES).length;
+    const b = document.createElement('button'); b.className = 'btn playbig'; b.innerHTML = '🎲 Jouer&nbsp;!';
+    b.onclick = () => { goFull(); sfx.fanfare(); playRandom(); };
+    const info = document.createElement('div'); info.className = 'countdown'; info.style.alignSelf = 'center';
+    info.textContent = `Encore ${left} jeu${left > 1 ? 'x' : ''} avant de tout mélanger 🎲`;
+    gl.append(b, info);
+  }
+  for (const [sec, title] of (+S.random ? [] : SECTIONS)) {
     const h = document.createElement('h3'); h.className = 'sec'; h.textContent = title; gl.append(h);
     const box = document.createElement('div'); box.className = 'tiles-grid'; gl.append(box);
     for (const k in GAMES) {
@@ -894,7 +947,20 @@ $('#sayBtn').onclick = () => speak(bubbleSpoken);
 /* ---------------- Moteur de jeu ---------------- */
 const qn = () => (R && GAMES[R.id].qn) || 5;  // questions par partie
 let R = null;
+/* Mode hasard : chaque jeu passe une fois (ordre mélangé), puis on remélange */
+function nextRandomGame() {
+  const keys = Object.keys(GAMES);
+  P.bag = (P.bag || []).filter(k => GAMES[k]);
+  if (!P.bag.length) { const b = shuffle(keys); if (b.length > 1 && b[0] === P.lastGame) b.push(b.shift()); P.bag = b; }
+  const k = P.bag.shift(); save(); return k;
+}
+function playRandom() {
+  const k = nextRandomGame();
+  say(pick(['Le prochain jeu, c’est…', 'Surprise ! On joue à…', 'Et maintenant…']) + ` ${GAMES[k].name} ! ${GAMES[k].emoji}`, { mood: 'joy' });
+  setTimeout(() => startGame(k), 1700);
+}
 function startGame(id) {
+  P.lastGame = id;
   R = { id, level: P.games[id].level, i: 0, good: 0, res: [], tries: 0, locked: false, used: [] };
   show('sGame'); nextQ();
 }
@@ -949,6 +1015,7 @@ function endRound() {
   else if (R.good <= Math.floor(Q * .25) && st.level > 1) { st.level--; down = true; }
   P.last = Date.now(); save();
   show('sResult');
+  $('#againBtn').textContent = +S.random ? '▶ Jeu suivant' : '🔁 Rejouer';
   $('#resTitle').textContent = stars === 3 ? `Fantastique, ${NAME} ! 🌟` : stars === 2 ? `Très bien, ${NAME} ! ✨` : `Bravo d’avoir essayé, ${NAME} ! 💖`;
   const sp = $$('#resStars span'); sp.forEach(s => s.classList.remove('on'));
   sp.forEach((s, i) => { if (i < stars) setTimeout(() => { s.classList.add('on'); sfx.ding(); burstAt(s, 30); }, 400 + i * 450); });
@@ -962,7 +1029,7 @@ function endRound() {
          : `Bravo {n} ! Tu as gagné ${stars} étoile${stars > 1 ? 's' : ''} et une nouvelle boule pour ton sapin !`, { mood: 'joy' });
   setTimeout(() => abbyPop('Wouf wouf ! Abby fête ta victoire, {n} !'), 1800);
 }
-$('#againBtn').onclick = () => startGame(R ? R.id : 'compte');
+$('#againBtn').onclick = () => { if (+S.random) playRandom(); else startGame(R ? R.id : 'compte'); };
 $('#menuBtn').onclick = () => menu();
 $('#toTreeBtn').onclick = () => tree();
 
@@ -1617,6 +1684,7 @@ function applySettings() {
 $$('.seg button[data-v]').forEach(b => b.onclick = () => {
   const k = b.parentElement.dataset.k; S[k] = b.dataset.v; save(); applySettings(); sfx.tap();
   if (k === 'music') setMusic(!!+S.music);
+  if (k === 'random' && P && $('#sMenu').classList.contains('on')) menu();
   if (k === 'voice' && +S.voice) speak(fmt('Coucou {n} ! Je parle de nouveau.'));
   if (k === 'gvoice') { gFail = 0; speak(fmt('Coucou {n} ! Voici ma voix.')); }
   if (k === 'slow') speak(fmt('Voici ma voix, {n}.'));
@@ -1642,6 +1710,15 @@ function renderPlayers() {
 }
 $('#setBtn').onclick = () => { pickVoice(); renderPlayers(); $('#setModal').classList.add('on'); };
 $('#voiceSel').onchange = e => { S.voiceName = e.target.value; S.gvoice = '0'; save(); applySettings(); pickVoice(); speak(fmt('Coucou {n}! Moi, c’est Pluuume. On joue ensemble?')); };
+$('#gkeyIn').value = S.gkey || '';
+$('#gkeyIn').addEventListener('change', e => { S.gkey = e.target.value.trim(); cloudFail = 0; cloudVoiceIdx = 0; cloudCache.clear(); save(); });
+$('#gkeyTry').onclick = () => {
+  S.gkey = $('#gkeyIn').value.trim(); cloudFail = 0; cloudVoiceIdx = 0; cloudCache.clear(); save();
+  if (!S.gkey) { $('#gkeyMsg').textContent = 'Aucune clé : Pluuume utilise la voix Google gratuite.'; speak(fmt('Coucou {n} ! Voici ma voix.')); return; }
+  $('#gkeyMsg').textContent = 'Test en cours…';
+  cloudAudio(clean(fmt('Coucou {n} ! Moi, c’est Pluuume. On joue ensemble ?'))).then(url => { GA.src = url; GA.play(); $('#gkeyMsg').textContent = '✅ Ça marche ! Voix : ' + CLOUD_VOICES[cloudVoiceIdx]; })
+    .catch(e => { $('#gkeyMsg').textContent = '❌ La clé ne fonctionne pas : ' + e.message; });
+};
 $('#voiceTry').onclick = () => synthSpeak(fmt('Coucou {n}! Moi, c’est Pluuume. On joue ensemble?'));
 $('#setClose').onclick = () => { $('#setModal').classList.remove('on'); };
 $('#setModal').onclick = e => { if (e.target.id === 'setModal') $('#setModal').classList.remove('on'); };
