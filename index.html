@@ -211,6 +211,7 @@ canvas.board{touch-action:none;border-radius:26px;background:linear-gradient(160
   transform:rotate(var(--rot,0deg)) scaleX(var(--flip,1));
   transition:left 1.6s cubic-bezier(.45,.05,.35,1),top 1.6s cubic-bezier(.45,.05,.35,1),width 1s ease,height 1s ease,transform 1s ease;
   filter:drop-shadow(0 8px 10px rgba(59,7,100,.3))}
+#fairy.fly{pointer-events:none}
 #fairy.fly .wing{animation-duration:.12s}
 #fairy.fly .f-all{animation:flyWob .5s ease-in-out infinite alternate}
 @keyframes flyWob{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
@@ -1291,7 +1292,7 @@ function TraceBoard(el, cfg) {
   const T = cfg.strokes.map(st => st.map(p => ({ x: p.x * s, y: p.y * s, c: false })));
   const PRE = (cfg.pre || []).map(st => st.map(p => ({ x: p.x * s, y: p.y * s, c: true })));
   const tol = G * .95, total = T.reduce((a, st) => a + st.length, 0);
-  let si = 0, pi = -1, down = false, nib = null, last = null, done = false, lastNote = 0, free = [];
+  let si = 0, pi = -1, down = false, nib = null, last = null, done = false, lastNote = 0, free = [], ready = false, dirty = true;
   const cov = () => T.reduce((a, st) => a + st.filter(p => p.c).length, 0) / total;
   function near(st, a, b, x, y, t) { let best = -1, bd = t * t; for (let i = Math.max(0, a); i <= Math.min(st.length - 1, b); i++) { const d = (st[i].x - x) ** 2 + (st[i].y - y) ** 2; if (d < bd) { bd = d; best = i; } } return best; }
   function note() { const f = cov(); if (f - lastNote >= .08) { lastNote = f; tone(620 + f * 900, 0, .14, 'sine', .035); } }
@@ -1302,43 +1303,52 @@ function TraceBoard(el, cfg) {
       nib = { x, y }; let hit = false;
       const ft = tol * (cfg.freeTol || 1.15); for (const st of T) for (const p of st) if (!p.c && (p.x - x) ** 2 + (p.y - y) ** 2 < ft * ft) { p.c = true; hit = true; }
       if (hit) note();
-      if (cov() >= (cfg.need || .86)) finish();
+      if (cov() >= (cfg.need || .86)) ready = true;   // on attend qu'elle lève le doigt
       return;
     }
     const st = T[si];
     const j = pi < 0 ? near(st, 0, Math.min(7, st.length - 1), x, y, tol * 1.2) : near(st, pi - 6, pi + 14, x, y, tol * 1.25);
     if (j < 0) { nib = { x, y, off: true }; return; }
-    if (j > pi) { for (let k = Math.max(0, pi + 1); k <= j; k++) st[k].c = true; pi = j; note(); }
+    if (j > pi) { for (let k = Math.max(0, pi + 1); k <= j; k++) st[k].c = true; pi = j; note(); dirty = true; }
     nib = { x: st[Math.max(pi, 0)].x, y: st[Math.max(pi, 0)].y };   // le stylo est « aimanté » dans le sillon
     if (pi >= st.length - 2) {
       st.forEach(p => p.c = true); sfx.ding(); const [bx, by] = screen(st[st.length - 1]); burst(bx, by, 30);
       si++; pi = -1; if (si >= T.length) finish();
     }
   }
-  function finish() { if (done) return; done = true; down = false; nib = null; scratchLevel(0); const r = cv.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 90); cfg.onDone && cfg.onDone(); }
+  function finish() { if (done) return; done = true; down = false; nib = null; dirty = true; scratchLevel(0); const r = cv.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 90); cfg.onDone && cfg.onDone(); }
   function pos(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
-  cv.addEventListener('pointerdown', e => { if (done) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} down = true; const p = pos(e); last = p; if (cfg.mode === 'free') free.push([p]); scratchStart(); step(p.x, p.y); });
+  cv.addEventListener('pointerdown', e => { if (done) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} down = true; const p = pos(e); last = p; if (cfg.mode === 'free') free.push([p]); scratchStart(); step(p.x, p.y); dirty = true; });
   cv.addEventListener('pointermove', e => {
     if (!down || done) return; e.preventDefault();
     const p = pos(e), dist = Math.hypot(p.x - last.x, p.y - last.y), n = Math.max(1, Math.ceil(dist / 3));
     for (let i = 1; i <= n; i++) step(last.x + (p.x - last.x) * i / n, last.y + (p.y - last.y) * i / n);
     if (cfg.mode === 'free' && free.length) free[free.length - 1].push(p);
-    last = p; scratchLevel(nib && !nib.off ? Math.min(.05, .006 * dist) : 0);
+    last = p; dirty = true; scratchLevel(nib && !nib.off ? Math.min(.05, .006 * dist) : 0);
     if (nib && !nib.off) { const [nx, ny] = screen(nib); addP(nx, ny, 1, .3); }
   });
-  const up = () => { down = false; nib = null; scratchLevel(0); };
-  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.addEventListener('pointerleave', up);
+  const up = () => { down = false; nib = null; dirty = true; scratchLevel(0); if (ready && !done) setTimeout(finish, 250); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   const preFill = ctx.createLinearGradient(0, 0, W, H); preFill.addColorStop(0, '#5eead4'); preFill.addColorStop(1, '#8b5cf6');
+  // fond fixe (lignes, sillons, moitié déjà dessinée) préparé une seule fois
+  const bg = document.createElement('canvas'), dpr = cv.width / W; bg.width = cv.width; bg.height = cv.height;
+  { const b = bg.getContext('2d'); b.setTransform(dpr, 0, 0, dpr, 0, 0);
+    b.setLineDash([8, 8]); b.lineCap = 'butt';
+    (cfg.guides || []).forEach((gy, i) => polyline(b, [{ x: 6, y: gy * s }, { x: W - 6, y: gy * s }], 2, i === 2 ? 'rgba(236,72,153,.35)' : 'rgba(168,85,247,.22)'));
+    b.setLineDash([]);
+    if (cfg.axis != null) polyline(b, [{ x: cfg.axis * s, y: 6 }, { x: cfg.axis * s, y: H - 6 }], 3, 'rgba(14,165,233,.45)');
+    if (!cfg.noGroove) drawGrooves(b, cfg.mode === 'free' ? PRE : [...PRE, ...T], G);
+    if (PRE.length) drawInk(b, PRE, G * .72, preFill, W, H); }
+  let penSig = '';
   function draw(t) {
     if (!cv.isConnected) { scratchLevel(0); return; }
+    const sig = JSON.stringify(pen()), anim = !done && cfg.mode !== 'free' && pi < 0;
+    if (sig !== penSig) { penSig = sig; dirty = true; }
+    if (!dirty && !anim) { requestAnimationFrame(draw); return; }
+    dirty = false;
     ctx.clearRect(0, 0, W, H);
-    ctx.setLineDash([8, 8]); ctx.lineCap = 'butt';
-    (cfg.guides || []).forEach((gy, i) => polyline(ctx, [{ x: 6, y: gy * s }, { x: W - 6, y: gy * s }], 2, i === 2 ? 'rgba(236,72,153,.35)' : 'rgba(168,85,247,.22)'));
-    ctx.setLineDash([]);
-    if (cfg.axis != null) polyline(ctx, [{ x: cfg.axis * s, y: 6 }, { x: cfg.axis * s, y: H - 6 }], 3, 'rgba(14,165,233,.45)');
-    if (!cfg.noGroove) drawGrooves(ctx, cfg.mode === 'free' ? PRE : [...PRE, ...T], G);
+    ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(bg, 0, 0); ctx.restore();
     const w = cfg.mode === 'free' ? G * .55 : G * PEN_SIZES[pen().size];
-    if (PRE.length) drawInk(ctx, PRE, G * .72, preFill, W, H);
     const fill = pen().rainbow ? 'rainbow' : penColors(ctx, W, H);
     if (cfg.mode === 'free') {
       if (!cfg.hideDots) for (const st of T) for (let i = 0; i < st.length; i += (cfg.dotEvery || 4)) { ctx.beginPath(); ctx.arc(st[i].x, st[i].y, st[i].c ? G * .14 : G * .11, 0, 7); ctx.fillStyle = st[i].c ? '#fbbf24' : 'rgba(124,58,237,.35)'; ctx.fill(); }
@@ -1468,7 +1478,7 @@ ASK.laby = (lv, el) => {
   }
   function win() {
     done = true; down = false; scratchLevel(0); const r = cv.getBoundingClientRect(); burst(r.left + r.width - cs / 2, r.top + r.height - cs / 2, 100);
-    abbyBusy = false; abbyPop('Wouf ! Merci {n}, tu m’as trouvé mon cadeau !'); traceDone('Bravo');
+    abbyBusy = false; abbyPop('Wouf ! Merci {n}, tu m’as trouvé mon cadeau !', true); traceDone('Bravo');
   }
   const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * W / r.height }; };
   cv.addEventListener('pointerdown', e => { if (done) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} down = true; last = pos(e); scratchStart(); step(last.x, last.y); });
@@ -1618,8 +1628,10 @@ $('#resetBtn').onclick = () => {
    ABBY la golden retriever 🐶
    ========================================================= */
 let abbyBusy = false, abbyTimer = null;
-function abbyPop(line) {
-  if (abbyBusy || !+S.abby || !NAME) return; abbyBusy = true;
+function abbyPop(line, force) {
+  if (abbyBusy || !+S.abby || !NAME) return;
+  if (!force && $('#sGame').classList.contains('on') && $('#play canvas')) return;
+  abbyBusy = true;
   const a = $('#abby'), bub = $('#abbyBub');
   const side = innerWidth > 700 && Math.random() < .35;
   a.classList.toggle('side', side); bub.classList.toggle('left', side);
