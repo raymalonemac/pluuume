@@ -170,6 +170,20 @@ canvas.board{touch-action:none;border-radius:26px;background:linear-gradient(160
 .emo:active{background:#fff;transform:scale(1.4)}
 input#nameIn{caret-color:transparent;cursor:default}
 @media (max-width:600px){.key{height:48px;font-size:1.15em;border-radius:12px}.key::after{top:4px}.krow{gap:4px}#kbd{gap:6px;padding:8px 6px 10px;border-radius:20px}.key.kemo,.key.kfn{flex-basis:56px}}
+/* Abby en photo */
+#abby{width:210px;height:auto;bottom:-340px}
+#abby img,#abbyWalk img{width:100%;height:auto;display:block;-webkit-user-drag:none;pointer-events:none}
+#abby img{transform-origin:50% 100%;filter:drop-shadow(0 -2px 10px rgba(59,7,100,.25))}
+#abby.in img{animation:abbyTilt 2.4s ease-in-out infinite}
+@keyframes abbyTilt{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg) translateY(-4px)}}
+#abby.bark img{animation:abbyBark .16s ease-in-out 4 alternate}
+@keyframes abbyBark{to{transform:translateY(-14px) scale(1.04)}}
+#abbyWalk{width:250px;height:auto}
+#abbyWalk img{transform-origin:50% 100%;animation:abbyTrot .26s ease-in-out infinite alternate}
+@keyframes abbyTrot{from{transform:translateY(0) rotate(-1.2deg)}to{transform:translateY(-7px) rotate(1.2deg)}}
+#abbyWalk.stop img{animation:abbyTilt 1.2s ease-in-out infinite}
+#abbyWalk.bark img{animation:abbyBark .16s ease-in-out 4 alternate}
+@media (max-width:600px){#abby{width:160px}#abbyWalk{width:190px}}
 .gcard{position:relative;border:none;font-family:inherit;color:var(--deep);text-align:left;cursor:pointer;
   background:#fff;border-radius:28px;padding:18px 18px 16px 104px;min-height:120px;
   box-shadow:0 7px 0 var(--c,#f472b6),0 12px 24px rgba(76,29,149,.25);transition:transform .15s}
@@ -299,7 +313,7 @@ body.novoice main{padding-bottom:150px}
 
 /* ---------- Abby ---------- */
 #abby{position:fixed;z-index:45;width:170px;height:170px;right:4vw;bottom:-200px;cursor:pointer;transition:bottom .6s cubic-bezier(.3,1.6,.5,1);pointer-events:auto}
-#abby.in{bottom:-14px}
+#abby.in{bottom:-30px}
 #abby.side{right:auto;left:-220px;bottom:38vh;transition:left .6s cubic-bezier(.3,1.6,.5,1);transform:rotate(90deg)}
 #abby.side.in{left:-30px}
 #abby svg{width:100%;height:100%;overflow:visible}
@@ -515,102 +529,12 @@ footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
 
 <!-- ========== ABBY la golden ========== -->
 <div id="abby" aria-label="Abby la golden retriever">
-  <svg viewBox="0 0 200 200">
-    <defs>
-      <radialGradient id="aFur" cx="45%" cy="30%" r="75%"><stop offset="0" stop-color="#fdf6e8"/><stop offset=".55" stop-color="#f1dfbd"/><stop offset="1" stop-color="#d6b583"/></radialGradient>
-      <radialGradient id="aEar" cx="40%" cy="20%" r="90%"><stop offset="0" stop-color="#f0d4a2"/><stop offset=".6" stop-color="#ddb67c"/><stop offset="1" stop-color="#b88c56"/></radialGradient>
-      <radialGradient id="aMuz" cx="50%" cy="30%" r="70%"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#efdcb8"/></radialGradient>
-      <radialGradient id="aNose" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#4a3a33"/><stop offset="1" stop-color="#120c09"/></radialGradient>
-      <radialGradient id="aEye" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#6b3f1c"/><stop offset=".6" stop-color="#2a160a"/><stop offset="1" stop-color="#0d0603"/></radialGradient>
-      <linearGradient id="aCol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient>
-      <radialGradient id="aChest" cx="50%" cy="10%" r="90%"><stop offset="0" stop-color="#fffaf0"/><stop offset=".6" stop-color="#f3e2c3"/><stop offset="1" stop-color="#d9bb8c"/></radialGradient>
-    </defs>
-    <!-- feathered tail (behind) -->
-    <g class="a-tail"><path d="M150 168 C172 160 188 140 186 112 C180 118 178 108 172 116 C170 108 164 116 162 112 C164 136 154 150 144 158 Z" fill="url(#aFur)"/>
-      <path d="M176 120 Q182 132 176 144 M168 122 Q172 136 164 148" stroke="#fffaf0" stroke-width="2" fill="none" opacity=".8" stroke-linecap="round"/></g>
-    <!-- fluffy feathered chest -->
-    <path d="M44 200 C40 168 52 140 70 126 L130 126 C148 140 160 168 156 200 Z" fill="url(#aChest)"/>
-    <path d="M70 150 Q78 162 74 176 M86 146 Q92 160 88 178 M100 148 Q104 164 100 182 M114 146 Q110 160 114 178 M130 150 Q122 162 126 176" stroke="#fffaf0" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".9"/>
-    <path d="M62 158 Q70 170 66 184 M138 158 Q130 170 134 184" stroke="#d9bb8c" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/>
-    <!-- purple collar + tag -->
-    <path d="M64 124 Q100 140 136 124 L138 134 Q100 152 62 134 Z" fill="url(#aCol)"/>
-    <g class="a-bell"><path d="M95 143 Q100 139 105 143 L105 147 Q100 151 95 147 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1"/><circle cx="100" cy="155" r="5.5" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/></g>
-    <g class="a-head">
-      <!-- long droopy ears -->
-      <path class="a-ear" d="M60 50 C40 52 30 86 34 116 C36 134 52 140 62 126 C70 112 72 82 68 58 Z" fill="url(#aEar)"/>
-      <path class="a-ear r" d="M140 50 C160 52 170 86 166 116 C164 134 148 140 138 126 C130 112 128 82 132 58 Z" fill="url(#aEar)"/>
-      <!-- broad head -->
-      <path d="M100 22 C132 22 152 46 152 76 C152 98 144 112 132 122 L68 122 C56 112 48 98 48 76 C48 46 68 22 100 22 Z" fill="url(#aFur)"/>
-      <ellipse cx="100" cy="44" rx="26" ry="12" fill="#fffaf0" opacity=".55"/>
-      <!-- soft tan brows & stop -->
-      <ellipse class="a-brow" cx="78" cy="66" rx="11" ry="5" fill="#e0bd86" opacity=".55"/>
-      <ellipse class="a-brow" cx="122" cy="66" rx="11" ry="5" fill="#e0bd86" opacity=".55"/>
-      <path d="M100 60 L100 84" stroke="#d9b886" stroke-width="3" opacity=".45" stroke-linecap="round"/>
-      <!-- almond eyes -->
-      <g class="eye"><path d="M70 80 Q79 71 89 79 Q80 87 70 80 Z" fill="url(#aEye)"/><circle cx="82" cy="78" r="1.8" fill="#fff"/></g>
-      <g class="eye"><path d="M130 80 Q121 71 111 79 Q120 87 130 80 Z" fill="url(#aEye)"/><circle cx="118" cy="78" r="1.8" fill="#fff"/></g>
-      <path d="M69 79 Q79 73 90 78 M131 79 Q121 73 110 78" stroke="#8a6a46" stroke-width="1.4" fill="none" opacity=".6"/>
-      <!-- long muzzle -->
-      <path d="M74 92 C74 84 86 82 100 82 C114 82 126 84 126 92 C130 112 120 128 100 128 C80 128 70 112 74 92 Z" fill="url(#aMuz)"/>
-      <g class="a-mouth">
-        <path class="a-tongue" d="M93 120 Q93 134 100 134 Q107 134 107 120 Z" fill="#f49bb6"/>
-      </g>
-      <path d="M100 106 L100 116 M100 116 Q92 124 82 118 M100 116 Q108 124 118 118" stroke="#3b2a20" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-      <path d="M86 96 Q100 89 114 96 Q117 106 100 110 Q83 106 86 96 Z" fill="url(#aNose)"/>
-      <ellipse cx="94" cy="96" rx="4" ry="2" fill="#fff" opacity=".4"/>
-      <circle cx="82" cy="108" r="1" fill="#b8996e"/><circle cx="86" cy="112" r="1" fill="#b8996e"/><circle cx="118" cy="108" r="1" fill="#b8996e"/><circle cx="114" cy="112" r="1" fill="#b8996e"/>
-    </g>
-    <!-- fluffy paws -->
-    <g class="a-pawL"><ellipse cx="66" cy="190" rx="20" ry="13" fill="url(#aChest)"/><path d="M58 186 L58 196 M66 185 L66 197 M74 186 L74 196" stroke="#cfae7c" stroke-width="2" stroke-linecap="round"/></g>
-    <g class="a-pawR"><ellipse cx="134" cy="190" rx="20" ry="13" fill="url(#aChest)"/><path d="M126 186 L126 196 M134 185 L134 197 M142 186 L142 196" stroke="#cfae7c" stroke-width="2" stroke-linecap="round"/></g>
-  </svg>
+  <img src="abby-front.webp" alt="Abby" draggable="false">
 </div>
 <div id="abbyBub"></div>
 <!-- ========== ABBY qui se promène (vue de côté, 3D) ========== -->
 <div id="abbyWalk" aria-label="Abby se promène">
-  <svg viewBox="0 0 240 170">
-    <defs>
-      <radialGradient id="wFur" cx="45%" cy="25%" r="80%"><stop offset="0" stop-color="#fdf6e8"/><stop offset=".55" stop-color="#f1dfbd"/><stop offset="1" stop-color="#d3b17e"/></radialGradient>
-      <linearGradient id="wLegN" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fbf0dc"/><stop offset="1" stop-color="#e2c697"/></linearGradient>
-      <linearGradient id="wLegF" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e4cba0"/><stop offset="1" stop-color="#c4a271"/></linearGradient>
-      <radialGradient id="wMuz" cx="45%" cy="30%" r="70%"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#ecd6ae"/></radialGradient>
-      <radialGradient id="wEar" cx="35%" cy="20%" r="90%"><stop offset="0" stop-color="#efd09c"/><stop offset="1" stop-color="#bf935c"/></radialGradient>
-      <linearGradient id="wCol" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#5b21b6"/></linearGradient>
-    </defs>
-    <ellipse class="w-shadow" cx="118" cy="163" rx="84" ry="6" fill="rgba(59,7,100,.25)"/>
-    <g class="w-body">
-      <!-- far legs -->
-      <g class="w-leg lf1"><path d="M70 98 Q64 126 66 152 Q66 158 74 158 L82 158 Q86 156 82 151 L84 100 Z" fill="url(#wLegF)"/></g>
-      <g class="w-leg lf2"><path d="M154 98 Q152 126 154 152 Q154 158 162 158 L170 158 Q174 156 170 151 L168 100 Z" fill="url(#wLegF)"/></g>
-      <!-- long feathered tail -->
-      <g class="w-tail"><path d="M56 80 C36 76 16 82 4 98 C12 96 14 102 22 100 C20 108 30 104 34 106 C38 98 48 92 58 90 Z" fill="url(#wFur)"/>
-        <path d="M12 98 Q8 106 14 112 M22 100 Q20 110 28 114 M32 104 Q32 112 40 114" stroke="#fdf6e8" stroke-width="2.2" fill="none" stroke-linecap="round"/></g>
-      <!-- body -->
-      <ellipse cx="112" cy="86" rx="64" ry="30" fill="url(#wFur)"/>
-      <path d="M62 102 Q72 120 82 110 Q90 124 100 112 Q110 126 120 112 Q130 124 140 110 Q150 120 158 104" fill="#fbf0dc" stroke="#e7d0a6" stroke-width="1.5"/>
-      <path d="M66 70 Q110 56 160 66" stroke="#fffaf0" stroke-width="6" fill="none" opacity=".55" stroke-linecap="round"/>
-      <!-- near legs with feathering -->
-      <g class="w-leg ln1"><path d="M62 94 Q56 124 58 152 Q58 159 67 159 L76 159 Q81 157 76 151 L80 98 Z" fill="url(#wLegN)"/><path d="M62 110 Q52 118 58 130" stroke="#fdf6e8" stroke-width="3" fill="none" stroke-linecap="round"/></g>
-      <g class="w-leg ln2"><path d="M146 96 Q142 124 144 152 Q144 159 153 159 L162 159 Q167 157 162 151 L164 98 Z" fill="url(#wLegN)"/><path d="M146 108 Q136 118 142 132" stroke="#fdf6e8" stroke-width="3" fill="none" stroke-linecap="round"/></g>
-      <!-- fluffy chest -->
-      <path d="M150 64 Q172 70 178 92 Q172 110 160 112 Q166 100 156 96 Q160 108 148 106 Z" fill="#fbf0dc"/>
-      <!-- purple collar -->
-      <path d="M156 58 Q164 82 182 86 L186 78 Q170 74 164 54 Z" fill="url(#wCol)"/>
-      <g class="a-bell" style="transform-origin:180px 86px"><circle cx="180" cy="92" r="5" fill="#e2e8f0" stroke="#64748b" stroke-width="1"/></g>
-      <!-- head -->
-      <g class="w-head">
-        <ellipse cx="176" cy="46" rx="28" ry="24" fill="url(#wFur)"/>
-        <path d="M184 40 Q214 38 228 50 Q232 64 214 70 Q196 74 182 66 Z" fill="url(#wMuz)"/>
-        <path d="M226 46 Q234 48 234 54 Q232 60 224 58 Q220 52 226 46 Z" fill="#1a110c"/><ellipse cx="228" cy="49" rx="2.2" ry="1.2" fill="#fff" opacity=".5"/>
-        <path d="M228 62 Q214 70 198 66" stroke="#3b2a20" stroke-width="2" fill="none" stroke-linecap="round"/>
-        <path class="a-tongue" d="M206 68 Q206 82 212 82 Q218 82 216 69 Z" fill="#f49bb6"/>
-        <g class="eye"><path d="M184 38 Q190 32 197 37 Q190 43 184 38 Z" fill="#2a160a"/><circle cx="192" cy="36.5" r="1.3" fill="#fff"/></g>
-        <path d="M183 33 Q190 29 198 33" stroke="#d6b483" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
-        <ellipse cx="170" cy="30" rx="14" ry="6" fill="#fffaf0" opacity=".5"/>
-        <path class="w-ear" d="M166 28 Q150 34 152 66 Q160 76 170 66 Q176 46 172 30 Z" fill="url(#wEar)"/>
-      </g>
-    </g>
-  </svg>
+  <img src="abby-side.webp" alt="Abby" draggable="false">
 </div>
 
 
@@ -1923,7 +1847,7 @@ function abbyPop(line, force) {
   if (!force && $('#sGame').classList.contains('on') && $('#play canvas')) return;
   abbyBusy = true;
   const a = $('#abby'), bub = $('#abbyBub');
-  const side = innerWidth > 700 && Math.random() < .35;
+  const side = false;   // la photo arrive toujours par le bas
   a.classList.toggle('side', side); bub.classList.toggle('left', side);
   requestAnimationFrame(() => a.classList.add('in'));
   setTimeout(() => {
@@ -1943,7 +1867,7 @@ function abbyWalk() {
   if (walkBusy || !+S.abby || !NAME || document.hidden) return;
   if ($('#sGame').classList.contains('on') && $('#play canvas')) return;   // jamais pendant qu'elle dessine
   walkBusy = true;
-  const a = $('#abbyWalk'), w = a.offsetWidth || 180, h = 133, dir = Math.random() < .5 ? 1 : -1;
+  const a = $('#abbyWalk'), w = a.offsetWidth || 250, h = a.offsetHeight || 136, dir = Math.random() < .5 ? 1 : -1;
   // marche dans la bande (haut ou bas) qui gêne le moins
   const obs = mbObstacles('#fairy, #magicBox');
   const bands = [innerHeight - h + 4, innerHeight - h - 40, 70].map(y => [y, obs.reduce((s, o) => s + Math.max(0, Math.min(y + h, o.b) - Math.max(y, o.t)), 0)]).sort((p, q) => p[1] - q[1]);
