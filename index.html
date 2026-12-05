@@ -474,7 +474,16 @@ const TICKLE = ['Hi hi ! Tu me chatouilles, {n} !', 'Je t’aime bien, {n} !', '
   'Abby veut jouer avec toi, {n} !', 'Pouf ! De la poudre de fée pour {n} !', 'Je suis lent, mais toi, tu es rapide, {n} !', 'Pluuume te fait un gros câlin tout doux, {n} !', 'Ho ho ho ! Joyeux Noël, {n} !'];
 const ABBY_LINES = ['Wouf ! Abby dit bravo, {n} !', 'Wouf wouf ! Abby est venue te voir, {n} !', 'Abby remue la queue pour toi, {n} !',
   'Wouf ! Abby veut un câlin, {n} !', 'Abby a trouvé un biscuit ! Miam !', 'Wouf ! Tu es la meilleure, {n} !'];
-const fmt = s => s.replace(/\{n\}/g, NAME || 'ma belle');
+// Le prénom revient de temps en temps seulement (jamais deux fois de suite, au moins toutes les 4 phrases)
+let sinceName = 99;
+function useName() { const u = sinceName >= 4 || (sinceName >= 2 && Math.random() < .35); sinceName = u ? 0 : sinceName + 1; return u; }
+function fmt(s, use) {
+  if (!s.includes('{n}')) return s;
+  if (use === undefined) use = useName();
+  if (use && NAME) return s.replace(/\{n\}/g, NAME);
+  return s.replace(/\b(pour|de|avec) \{n\}/g, '$1 toi').replace(/\s*,\s*\{n\}/g, '').replace(/\s*\{n\}\s*,/g, ',')
+          .replace(/\s*\{n\}/g, '').replace(/\s+([!?.])/g, ' $1').replace(/^\s+/, '');
+}
 
 /* ---------------- Voix (synthèse vocale) ---------------- */
 let VOICE = null, VOICES = [];
@@ -527,8 +536,10 @@ function fillVoiceList() {
 /* ---------------- Pluuume parle ---------------- */
 let bubbleSpoken = '';
 function say(text, opt = {}) {
-  const t = fmt(text);
-  bubbleSpoken = opt.speak ? fmt(opt.speak) : t;
+  const use = opt.name !== undefined ? opt.name : (/\{n\}/.test(text + (opt.speak || '')) ? useName() : false);
+  if (opt.name) sinceName = 0;
+  const t = fmt(text, use);
+  bubbleSpoken = opt.speak ? fmt(opt.speak, use) : t;
   $('#bubble').innerHTML = '';
   $('#bubble').append(document.createTextNode(t));
   const b = document.createElement('button'); b.className = 'rep'; b.textContent = '🔊'; b.title = 'Réécouter';
@@ -658,7 +669,7 @@ function menu(first) {
   show('sMenu');
   $('#hello').textContent = `Bonjour ${NAME} ! ✨`;
   const d = daysToXmas();
-  $('#countdown').textContent = d > 1 ? `🎅 Encore ${d} dodos avant Noël, ${NAME} !` : d === 1 ? `🎅 Noël, c’est demain, ${NAME} !` : d === 0 ? `🎄 Joyeux Noël, ${NAME} !` : `❄️ Joyeuses fêtes, ${NAME} !`;
+  $('#countdown').textContent = d > 1 ? `🎅 Encore ${d} dodos avant Noël !` : d === 1 ? `🎅 Noël, c’est demain !` : d === 0 ? `🎄 Joyeux Noël !` : `❄️ Joyeuses fêtes !`;
   const gl = $('#gameList'); gl.innerHTML = '';
   for (const k in GAMES) {
     const g = GAMES[k], st = P.games[k];
@@ -668,7 +679,7 @@ function menu(first) {
     b.onclick = () => { goFull(); sfx.tap(); startGame(k); };
     gl.append(b);
   }
-  if (first) say(P.rounds ? 'Te revoilà, {n} ! Choisis un jeu magique.' : 'Bonjour {n} ! Moi, c’est Pluuume ! Je vais jouer avec toi. Choisis un jeu magique !', { mood: 'joy' });
+  if (first) say(P.rounds ? 'Te revoilà, {n} ! Choisis un jeu magique.' : 'Bonjour {n} ! Moi, c’est Pluuume ! Je vais jouer avec toi. Choisis un jeu magique !', { mood: 'joy', name: true });
   else say(pick(['Quel jeu veux-tu faire, {n} ?', 'À toi de choisir, {n} !', 'On joue encore, {n} ?']));
 }
 $('#who').onclick = () => { setMusic(false); show('sWelcome'); renderKnown(); $('#nameIn').value = ''; say('Bonjour ! Moi, c’est Pluuume, le paresseux magique de Noël ! Comment t’appelles-tu ?'); };
@@ -738,13 +749,13 @@ function endRound() {
   sp.forEach((s, i) => { if (i < stars) setTimeout(() => { s.classList.add('on'); sfx.ding(); burstAt(s, 30); }, 400 + i * 450); });
   let txt = `${R.good} bonne${R.good > 1 ? 's' : ''} réponse${R.good > 1 ? 's' : ''} du premier coup sur ${QN}. Une nouvelle boule brille dans ton sapin ! 🎄`;
   if (up) txt += ` Et tu passes au niveau ${st.level} ! 🚀`;
-  if (down) txt += ` On va s’entraîner un peu plus au niveau ${st.level}, ${NAME}.`;
+  if (down) txt += ` On va s’entraîner un peu plus au niveau ${st.level}.`;
   $('#resText').textContent = txt;
   setTimeout(() => sfx.fanfare(), 300);
   burst(innerWidth / 2, innerHeight / 3, 120);
   say(up ? `Wouah, {n} ! Tu as gagné ${stars} étoile${stars > 1 ? 's' : ''} et tu passes au niveau suivant !`
          : `Bravo {n} ! Tu as gagné ${stars} étoile${stars > 1 ? 's' : ''} et une nouvelle boule pour ton sapin !`, { mood: 'joy' });
-  setTimeout(() => abbyPop(`Wouf wouf ! Abby fête ta victoire, ${NAME} !`), 1800);
+  setTimeout(() => abbyPop('Wouf wouf ! Abby fête ta victoire, {n} !'), 1800);
 }
 $('#againBtn').onclick = () => startGame(R ? R.id : 'compte');
 $('#menuBtn').onclick = () => menu();
@@ -788,7 +799,7 @@ ASK.calcul = (lv, el) => {
   const vis = op === '+' ? `${grp(a)}<span class="op">+</span>${grp(b)}` : `${grp(a, b)}`;
   el.innerHTML = `<div class="eq">${a} ${op} ${b} = ?</div><div class="vis">${vis}</div><div class="answers"></div>`;
   choices(el.querySelector('.answers'), near(res, lv >= 3 ? 4 : 3, 0, 30), res);
-  const sp = op === '+' ? `Combien font ${a} plus ${b}, ${NAME} ?` : `Combien font ${a} moins ${b}, ${NAME} ?`;
+  const sp = op === '+' ? `Combien font ${a} plus ${b}, {n} ?` : `Combien font ${a} moins ${b}, {n} ?`;
   say(op === '+' ? `${a} + ${b}, ça fait combien, {n} ?` : `${a} − ${b}, ça fait combien, {n} ?`, { speak: sp });
 };
 
@@ -815,13 +826,13 @@ ASK.lettres = (lv, el) => {
         b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad'); wrongs++;
         R.tries++; sfx.bad();
         const [, , oname] = MNEMO[l], [, ow] = MNEMO[l];
-        say(`Attention {n}, ça, c’est un « ${l} » comme ${ow}. Cherche le « ${tg} » de ${mw} !`, { speak: `Attention ${NAME}, ça, c’est un ${oname}, comme ${ow}. Cherche le ${mname} de ${mw} !`, mood: 'sad' });
+        say(`Attention {n}, ça, c’est un « ${l} » comme ${ow}. Cherche le « ${tg} » de ${mw} !`, { speak: `Attention {n}, ça, c’est un ${oname}, comme ${ow}. Cherche le ${mname} de ${mw} !`, mood: 'sad' });
         if (wrongs >= 2) $$('.letter').forEach(x => { if (x.textContent === tg && !x.classList.contains('found')) x.classList.add('glow'); });
       }
     };
     g.append(b);
   });
-  say(`Trouve toutes les lettres « ${tg} » comme ${mw}, {n} !`, { speak: `Trouve toutes les lettres ${mname}, comme ${mw}, ${NAME} !` });
+  say(`Trouve toutes les lettres « ${tg} » comme ${mw}, {n} !`, { speak: `Trouve toutes les lettres ${mname}, comme ${mw}, {n} !` });
 };
 
 /* 4 & 5 : constructeur (syllabes ou lettres) */
@@ -844,7 +855,7 @@ function builder(el, word, pieces, emoji, kind) {
         const s = slots.children[idx]; s.textContent = o.p; s.classList.add('fill', kind === 'syl' ? 'c' + (idx % 2) : 'c' + (idx % 3 === 2 ? 2 : idx % 2));
         t.classList.add('used'); t.classList.remove('glow'); sfx.ding(); burstAt(s, 20); idx++;
         if (kind === 'syl') speak(o.p);
-        if (idx === pieces.length) { setTimeout(() => { speak(`${word} ! ${fmt(pick(PRAISE))}`); say(pick(PRAISE), { mood: 'joy', silent: true }); sfx.good(); }, 350); answered(); }
+        if (idx === pieces.length) { setTimeout(() => { const pr = pick(PRAISE); say(pr, { mood: 'joy', speak: `${word} ! ${pr}` }); sfx.good(); }, 350); answered(); }
       } else {
         t.classList.remove('bad'); void t.offsetWidth; t.classList.add('bad');
         if (miss()) [...tiles.children].find(x => !x.classList.contains('used') && x.textContent === pieces[idx]).classList.add('glow');
@@ -865,7 +876,7 @@ function fresh(list) { const avail = list.filter(w => !R.used.includes(w[0])); c
 ASK.syllabes = (lv, el) => {
   const [word, syl, e] = fresh(lv === 1 ? SYL1 : SYL2);
   builder(el, word, syl.split('|'), e, 'syl');
-  say(`Écoute bien, {n} : « ${word} ». Remets les syllabes dans l’ordre !`, { speak: `Écoute bien, ${NAME} : ${word}. Remets les syllabes dans l’ordre !` });
+  say(`Écoute bien, {n} : « ${word} ». Remets les syllabes dans l’ordre !`, { speak: `Écoute bien, {n} : ${word}. Remets les syllabes dans l’ordre !` });
 };
 
 /* 5. Mots magiques */
@@ -877,7 +888,7 @@ ASK.mots = (lv, el) => {
   if (lv === 3) {
     const [word, e] = fresh(W_SHORT.filter(w => w[0].length <= 5));
     builder(el, word, [...word], e, 'let');
-    say(`Écris le mot « ${word} », {n}. Touche les lettres dans l’ordre !`, { speak: `Écris le mot ${word}, ${NAME}. Touche les lettres dans l’ordre !` });
+    say(`Écris le mot « ${word} », {n}. Touche les lettres dans l’ordre !`, { speak: `Écris le mot ${word}, {n}. Touche les lettres dans l’ordre !` });
     return;
   }
   const [word, e] = fresh(lv === 1 ? W_SHORT : W_LONG);
@@ -896,9 +907,9 @@ ASK.mots = (lv, el) => {
   const box = el.querySelector('.answers');
   choices(box, opts, ok);
   box.querySelectorAll('.ans').forEach(b => { b.style.fontFamily = "'Andika',var(--font)"; b.addEventListener('click', () => {
-    if (b.dataset.ok === '1') { const h = el.querySelector('.hole'); h.textContent = ok; h.style.animation = 'boing .5s'; h.style.color = 'var(--green)'; h.style.borderColor = 'var(--green)'; setTimeout(() => speak(word + ' ! ' + fmt(pick(PRAISE))), 500); }
+    if (b.dataset.ok === '1') { const h = el.querySelector('.hole'); h.textContent = ok; h.style.animation = 'boing .5s'; h.style.color = 'var(--green)'; h.style.borderColor = 'var(--green)'; setTimeout(() => speak(word), 1300); }
   }); });
-  say(`Quelle lettre manque dans « ${word} », {n} ?`, { speak: `Quelle lettre manque dans le mot ${word}, ${NAME} ?` });
+  say(`Quelle lettre manque dans « ${word} », {n} ?`, { speak: `Quelle lettre manque dans le mot ${word}, {n} ?` });
 };
 
 /* =========================================================
