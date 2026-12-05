@@ -35,6 +35,7 @@ Level goes **up** at ≥80% first-try, **down** at ≤25%. Each finished round a
 |---|---|---|---|
 | 🔢 Nombres | **Compter** (`compte`) | Count objects (tap to mark them) | 1–5 · 3–10 · 8–15 (rows of 5) |
 | | **Calculer** (`calcul`) | + / − with pictures; "Plus ou moins ?" missing sign | ≤5 · ≤10 · ±≤10 · ±≤20 |
+| | **Dictée** (`dictee`) | Pluuume says a number, she writes it on a number pad into hundreds / tens / units boxes | 10–69 · 10–99 (lots of 70–99) · 100–999 |
 | | **Les parts** (`parts`) | Fractions with cakes / chocolate bars | count parts · colour ½ ¼ · pick the cake showing ½ ⅓ ¼ |
 | | **Chiffres** (`chiffres`) | Trace digits in the 3D groove | 0–4 · 5–9 · all |
 | 🔤 Lettres | **Lettres** (`ecrire`) | Trace lowercase letters in the groove, on writing lines | l i o c e · a u n m t s · b d p q |
@@ -103,7 +104,8 @@ Top-right **fullscreen** button (hidden on iPhone, which doesn't support it). Fu
 
 - Edit `index.html` directly (CSS, SVG characters, and JS are all inline). No dependencies besides Google Fonts (Lexend, Andika, Pacifico).
 - Push to `main` → GitHub Pages deploys in ~1 min.
-- Testing during development: headless Chrome (Playwright) scripts that play every game (simulated taps, groove tracing along the sampled points, BFS maze solving), check console errors, verify no overlap of Pluuume / the box with content, and screenshot iPad landscape/portrait + phone.
+- **Quick test (~9 s):** `python3 tests/smoke.py` — logs in with the on-screen keyboard, starts every game, answers one question, checks the tree, settings, random mode and that there are no JS errors.
+- Deeper testing during development: headless Chrome (Playwright) scripts that play every game (simulated taps, groove tracing along the sampled points, BFS maze solving), check console errors, verify no overlap of Pluuume / the box with content, and screenshot iPad landscape/portrait + phone.
 - QR code card to the game: `Pluuume-QR.png` (generated, verified by decoding).
 
 ## 9. Ideas / backlog
