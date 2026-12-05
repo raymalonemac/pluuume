@@ -7,6 +7,8 @@
 <meta name="theme-color" content="#c77dff">
 <meta name="referrer" content="no-referrer">
 <title>La Magie de Pluuume</title>
+<link rel="preconnect" href="https://translate.google.com">
+<link rel="preconnect" href="https://texttospeech.googleapis.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Pacifico&family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
@@ -605,6 +607,9 @@ footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
     <div class="opt"><span>🎲 Jeux au hasard</span><div class="seg" data-k="random"><button data-v="1">Oui</button><button data-v="0">Non</button></div></div>
     <div class="opt"><span>🗣️ Voix de Pluuume</span><div class="seg" data-k="voice"><button data-v="1">Oui</button><button data-v="0">Non</button></div></div>
     <div class="opt"><span>🗣️ Voix de Google (féminine)</span><div class="seg" data-k="gvoice"><button data-v="1">Oui</button><button data-v="0">Non</button></div></div>
+    <div class="opt" style="flex-wrap:wrap"><span>🦥 Prononciation de « Pluuume »</span>
+      <div class="seg" style="flex:1;min-width:220px;justify-content:flex-end"><input id="pronIn" type="text" autocomplete="off" spellcheck="false" style="font-family:inherit;flex:1;min-width:120px;padding:8px 12px;border-radius:14px;border:3px solid #e9d5ff"><button id="pronTry">▶︎ Tester</button></div></div>
+    <p style="font-size:.75em;margin:2px 0 6px;opacity:.85">Écris le nom comme la voix doit le dire (ex. Plu-ume, Pluu-ume, Plu-u-me). La voix Google Cloud utilise la phonétique exacte.</p>
     <div class="opt" style="flex-wrap:wrap"><span>🔑 Clé Google Cloud <small style="opacity:.7">(voix officielle, facultatif)</small></span>
       <div class="seg" style="flex:1;min-width:220px;justify-content:flex-end"><input id="gkeyIn" type="password" autocomplete="off" placeholder="Colle ta clé API ici" style="font-family:inherit;flex:1;min-width:160px;padding:8px 12px;border-radius:14px;border:3px solid #e9d5ff"><button id="gkeyTry">▶︎ Tester</button></div></div>
     <p id="gkeyMsg" style="font-size:.75em;margin:2px 0 6px;opacity:.85">La clé reste seulement sur cet appareil (jamais sur GitHub).</p>
@@ -640,7 +645,7 @@ const STORE = 'etincelle_v1';
 let DB;
 try { DB = JSON.parse(localStorage.getItem(STORE)) || null; } catch (e) { DB = null; }
 if (!DB) DB = { players: {}, current: null, settings: {} };
-const S = Object.assign({ gkey: '', random: 0, voice: 1, gvoice: 1, slow: 0, sfx: 1, music: 0, abby: 1, font: 'lexend', size: '1' }, DB.settings);
+const S = Object.assign({ pron: 'Plu-ume', gkey: '', random: 0, voice: 1, gvoice: 1, slow: 0, sfx: 1, music: 0, abby: 1, font: 'lexend', size: '1' }, DB.settings);
 DB.settings = S;
 S.random = '1';   // on démarre toujours en mode hasard
 function save() { try { localStorage.setItem(STORE, JSON.stringify(DB)); } catch (e) {} }
@@ -792,8 +797,7 @@ function speak(text, who) {
   clipQueue = []; partDone = null;
   const t = clean(text); if (!t) return;
   if (useCloud()) return cloudSpeak(t, who);
-  if (NAME_RE.test(t)) return speakWithName(t, who);
-  speakFree(t, who);
+  speakFree(t.replace(/pl+u+m+e?/gi, S.pron || 'Plu-ume'), who);   // une seule phrase, sans pause
 }
 let partDone = null;
 function finishPart() { const d = partDone; partDone = null; if (d) setTimeout(d, 40); }
@@ -802,11 +806,11 @@ function cloudSpeak(t, who) {
   const my = ++speakSeq;
   try { speechSynthesis.cancel(); } catch (_) {}
   GA.pause(); gQueue = [];
-  const ssml = NAME_RE.test(t) ? '<speak>' + esc(t).replace(/pl+u+m+e?/gi, `<prosody rate="80%"><phoneme alphabet="ipa" ph="${NAME_IPA}">plume</phoneme></prosody>`) + '</speak>' : null;
+  const ssml = NAME_RE.test(t) ? '<speak>' + esc(t).replace(/pl+u+m+e?/gi, `<phoneme alphabet="ipa" ph="${NAME_IPA}">plume</phoneme>`) + '</speak>' : null;
   cloudAudio(t, ssml).then(url => {
     if (my !== speakSeq) return;
-    GA.src = url; GA.playbackRate = 1; const p = GA.play(); if (p && p.catch) p.catch(() => (NAME_RE.test(t) ? speakWithName(t, who) : synthSpeak(t, who)));
-  }).catch(e => { console.warn(e); cloudFail++; if (my === speakSeq) { if (NAME_RE.test(t)) speakWithName(t, who); else speakFree(t, who); } });
+    GA.src = url; GA.playbackRate = 1; const p = GA.play(); if (p && p.catch) p.catch(() => synthSpeak(t.replace(/pl+u+m+e?/gi, S.pron || 'Plu-ume'), who));
+  }).catch(e => { console.warn(e); cloudFail++; if (my === speakSeq) speakFree(t.replace(/pl+u+m+e?/gi, S.pron || 'Plu-ume'), who); });
 }
 function speakFree(text, who, stretch) {
   const t = clean(text); if (!t) { finishPart(); return; }
@@ -1974,6 +1978,9 @@ function renderPlayers() {
 }
 $('#setBtn').onclick = () => { pickVoice(); renderPlayers(); $('#setModal').classList.add('on'); };
 $('#voiceSel').onchange = e => { S.voiceName = e.target.value; S.gvoice = '0'; save(); applySettings(); pickVoice(); speak(fmt('Coucou {n}! Moi, c’est Pluuume. On joue ensemble?')); };
+$('#pronIn').value = S.pron || 'Plu-ume';
+$('#pronIn').addEventListener('change', e => { S.pron = e.target.value.trim() || 'Plu-ume'; save(); });
+$('#pronTry').onclick = () => { S.pron = $('#pronIn').value.trim() || 'Plu-ume'; save(); speak(fmt('Coucou {n} ! Moi, c’est Pluuume, ton ami magique.')); };
 $('#gkeyIn').value = S.gkey || '';
 $('#gkeyIn').addEventListener('change', e => { S.gkey = e.target.value.trim(); cloudFail = 0; cloudVoiceIdx = 0; cloudCache.clear(); save(); });
 $('#gkeyTry').onclick = () => {
