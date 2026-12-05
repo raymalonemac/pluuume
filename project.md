@@ -35,7 +35,7 @@ Level goes **up** at ≥80% first-try, **down** at ≤25%. Each finished round a
 |---|---|---|---|
 | 🔢 Nombres | **Compter** (`compte`) | Count objects (tap to mark them) | 1–5 · 3–10 · 8–15 (rows of 5) |
 | | **Calculer** (`calcul`) | + / − with pictures; "Plus ou moins ?" missing sign | ≤5 · ≤10 · ±≤10 · ±≤20 |
-| | **Dictée** (`dictee`) | Pluuume says a number, she writes it on a number pad into hundreds / tens / units boxes | 10–69 · 10–99 (lots of 70–99) · 100–999 |
+| | **Dictée** (`dictee`) | Pluuume says a number, she writes it on a number pad into hundreds / tens / units boxes | mix of 2- and 3-digit numbers at every level (45% · 55% · 75% three digits); level 1 uses 100–569, later levels 100–999 and lots of 70–99 |
 | | **Les parts** (`parts`) | Fractions with cakes / chocolate bars | count parts · colour ½ ¼ · pick the cake showing ½ ⅓ ¼ |
 | | **Chiffres** (`chiffres`) | Trace digits in the 3D groove | 0–4 · 5–9 · all |
 | 🔤 Lettres | **Lettres** (`ecrire`) | Trace lowercase letters in the groove, on writing lines | l i o c e · a u n m t s · b d p q |
