@@ -2894,7 +2894,7 @@ function TraceBoard(el, cfg) {
   const T = cfg.strokes.map(st => st.map(p => ({ x: p.x * s, y: p.y * s, c: false })));
   const PRE = (cfg.pre || []).map(st => st.map(p => ({ x: p.x * s, y: p.y * s, c: true })));
   const tol = G * .95, total = T.reduce((a, st) => a + st.length, 0);
-  let si = 0, pi = -1, down = false, nib = null, last = null, done = false, lastNote = 0, free = [], ready = false, dirty = true;
+  let si = 0, pi = -1, down = false, nib = null, last = null, done = false, lastNote = 0, free = [], ready = false, dirty = true, idle = null;
   const cov = () => T.reduce((a, st) => a + st.filter(p => p.c).length, 0) / total;
   function near(st, a, b, x, y, t) { let best = -1, bd = t * t; for (let i = Math.max(0, a); i <= Math.min(st.length - 1, b); i++) { const d = (st[i].x - x) ** 2 + (st[i].y - y) ** 2; if (d < bd) { bd = d; best = i; } } return best; }
   function note() { const f = cov(); if (f - lastNote >= .08) { lastNote = f; tone(620 + f * 900, 0, .14, 'sine', .035); } }
@@ -2920,7 +2920,7 @@ function TraceBoard(el, cfg) {
   }
   function finish() { if (done) return; done = true; down = false; nib = null; dirty = true; scratchLevel(0); const r = cv.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 90); cfg.onDone && cfg.onDone(); }
   function pos(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; }
-  function startAt(p) { down = true; last = p; if (cfg.mode === 'free') free.push([p]); scratchStart(); step(p.x, p.y); dirty = true; }
+  function startAt(p) { clearTimeout(idle); down = true; last = p; if (cfg.mode === 'free') free.push([p]); scratchStart(); step(p.x, p.y); dirty = true; }
   cv.addEventListener('pointerdown', e => { if (done) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (_) {} startAt(pos(e)); });
   cv.addEventListener('pointermove', e => { if (!down || done) return; e.preventDefault(); moveTo(pos(e)); });
   function moveTo(p) {
@@ -2930,7 +2930,15 @@ function TraceBoard(el, cfg) {
     last = p; dirty = true; scratchLevel(nib && !nib.off ? Math.min(.05, .006 * dist) : 0);
     if (nib && !nib.off) { const [nx, ny] = screen(nib); addP(nx, ny, 1, .3); }
   }
-  const up = () => { down = false; nib = null; dirty = true; scratchLevel(0); if (ready && !done) setTimeout(finish, 250); };
+  /* dessin libre (miroir) : lever le doigt ne termine que si le dessin est presque complet ;
+     sinon, une fois assez fait, on attend qu’elle ait vraiment fini (4 s sans dessiner) */
+  const up = () => {
+    down = false; nib = null; dirty = true; scratchLevel(0);
+    if (!ready || done) return;
+    clearTimeout(idle);
+    if (cfg.mode !== 'free' || cov() >= .95) setTimeout(finish, 250);
+    else idle = setTimeout(() => { if (!down) finish(); }, 4000);
+  };
   cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
   wheelDraw(cv, () => done, pos, startAt, moveTo, up);
   const preFill = ctx.createLinearGradient(0, 0, W, H); preFill.addColorStop(0, '#5eead4'); preFill.addColorStop(1, '#8b5cf6');
