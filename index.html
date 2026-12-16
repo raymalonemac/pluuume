@@ -2271,8 +2271,8 @@ function gNext() {
 }
 function gError(chunk) { gFail++; const rest = [chunk, ...gQueue].join(' '); gQueue = []; $('#fairy').classList.remove('talk'); synthSpeak(rest, gWho); }
 GA.onplay = () => $('#fairy').classList.add('talk');
-GA.onended = () => gNext();
-GA.onerror = () => { if (GA.src && GA.src.startsWith('https://translate')) gError(decodeURIComponent((GA.src.split('&q=')[1] || '').replace(/\+/g, ' '))); };
+GA.onended = () => pvOn ? pvNext() : gNext();
+GA.onerror = () => { if (pvOn) return pvFail(); if (GA.src && GA.src.startsWith('https://translate')) gError(decodeURIComponent((GA.src.split('&q=')[1] || '').replace(/\+/g, ' '))); };
 /* iOS (Safari ET Chrome, qui utilise le moteur de Safari) : l'audio doit être « débloqué » par un toucher.
    On joue un son silencieux au premier toucher pour pouvoir ensuite faire parler Pluuume. */
 const SILENT = (() => { const n = 800, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, t) => [...t].forEach((c, i) => b[o + i] = c.charCodeAt(0));
@@ -2316,12 +2316,51 @@ function nextPart(who) {
   partDone = () => nextPart(who);
   speakFree(it.text, who, it.stretch);
 }
+const PV_BASE = './voice/';
+/* ---- Voix de Pluuume préenregistrée (moteur vocal local de papa) ----
+   Les 1500 phrases sont enregistrées d’avance dans pluuume/voice/. Une phrase
+   qu’on y trouve est jouée telle quelle ; sinon l’ancienne voix prend le
+   relais. Pour revenir à l’ancienne voix sur un appareil : ajouter ?voix=google
+   à l’adresse. Le prénom n’est jamais dans les enregistrements. */
+const pvKey = s => s.normalize('NFC').replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}\u{20E3}]/gu, '')
+  .replace(/[«»“”"]/g, '').replace(/[’‘`]/g, "'").replace(/…/g, '...').toLowerCase()
+  .replace(/\s+([!?.,;:])/g, '$1').replace(/\s+/g, ' ').trim();
+let PV = null, pvOn = false, pvQ = [], pvText = '', pvWho = '', pvSkip = false;
+if (!/[?&]voix=google\b/.test(location.search)) {
+  fetch(PV_BASE + 'lines.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null)
+    .then(j => { PV = j && j.lines ? j.lines : null; }).catch(() => {});
+}
+/* la phrase entière, ou une suite de phrases toutes enregistrées ; sinon null */
+function pvClips(text) {
+  if (!PV || pvSkip || !text) return null;
+  const s = pvKey(text).split(/(?<=[.!?])\s+/).filter(Boolean), out = [];
+  for (let i = 0; i < s.length;) {
+    let j = s.length, hit = null;
+    for (; j > i; j--) { const k = s.slice(i, j).join(' '); if (PV[k]) { hit = PV[k]; break; } }
+    if (!hit) return null;
+    out.push(PV_BASE + hit); i = j;
+  }
+  return out.length ? out : null;
+}
+function pvNext() {
+  const u = pvQ.shift();
+  if (!u) { pvOn = false; $('#fairy').classList.remove('talk'); finishPart(); return; }
+  GA.src = u; GA.playbackRate = 1;
+  const p = GA.play(); if (p && p.catch) p.catch(pvFail);
+}
+function pvFail() { if (!pvOn) return; pvOn = false; pvQ = []; $('#fairy').classList.remove('talk'); pvSkip = true; try { speak(pvText, pvWho); } finally { pvSkip = false; } }
 let lastSpoken = '';
 function speak(text, who) {
   lastSpoken = text;
   if (!+S.voice) return;
-  clipQueue = []; partDone = null;
+  clipQueue = []; partDone = null; pvOn = false; pvQ = [];
   const t = clean(text); if (!t) return;
+  const clips = pvClips(text) || (NAME ? pvClips(fmt(text.split(NAME).join('{n}'), false)) : null);
+  if (clips) {
+    try { speechSynthesis.cancel(); } catch (_) {}
+    GA.pause(); gQueue = []; ++speakSeq;
+    pvOn = true; pvQ = clips; pvText = text; pvWho = who; pvNext(); return;
+  }
   if (useCloud()) return cloudSpeak(t, who);
   speakFree(t.replace(/pl+u+m+e?/gi, S.pron || 'plume'), who);   // une seule phrase, sans pause
 }
@@ -2419,7 +2458,7 @@ function playLoop() {
   musicTimer = setTimeout(playLoop, (t + 2.5) * 1000);
 }
 function setMusic(on) { musicOn = on; clearTimeout(musicTimer); if (on) playLoop(); }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(musicTimer); speechSynthesis && speechSynthesis.cancel(); GA.pause(); gQueue = []; } else if (musicOn) playLoop(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { clearTimeout(musicTimer); speechSynthesis && speechSynthesis.cancel(); GA.pause(); gQueue = []; pvQ = []; pvOn = false; } else if (musicOn) playLoop(); });
 
 /* ---------------- Neige ---------------- */
 const snow = $('#snow'), sx = snow.getContext('2d'), dust = $('#dust'), dx = dust.getContext('2d');
