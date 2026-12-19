@@ -530,7 +530,7 @@ footer{text-align:center;color:#fff;font-size:.75em;opacity:.9;margin-top:10px}
 <div id="abbyBub"></div>
 <!-- ========== ABBY qui se promène (vue de côté, 3D) ========== -->
 <div id="abbyWalk" aria-label="Abby se promène">
-  <img src="abby-side-walk.svg" alt="Abby" draggable="false">
+  <img src="abby-walk.webp" alt="Abby" draggable="false">
 </div>
 
 
@@ -3406,14 +3406,14 @@ function abbyWalk() {
   const obs = mbObstacles('#fairy, #magicBox');
   const bands = [innerHeight - h + 4, innerHeight - h - 40, 70].map(y => [y, obs.reduce((s, o) => s + Math.max(0, Math.min(y + h, o.b) - Math.max(y, o.t)), 0)]).sort((p, q) => p[1] - q[1]);
   const y = bands[0][0], from = dir > 0 ? -w - 20 : innerWidth + 20, to = dir > 0 ? innerWidth + 20 : -w - 20;
-  a.style.top = y + 'px'; a.style.setProperty('--dir', dir); a.classList.add('on'); a.classList.remove('stop'); a.querySelector('img').src = 'abby-side-walk.svg';
+  a.style.top = y + 'px'; a.style.setProperty('--dir', dir); a.classList.add('on'); a.classList.remove('stop'); a.querySelector('img').src = 'abby-walk.webp';
   const speed = 150, dist = Math.abs(to - from), stopAt = Math.random() < .5 ? from + (to - from) * (.35 + Math.random() * .3) : null;
   let x = from, t0 = performance.now(), paused = 0, stopped = false;
   function step(t) {
-    if (paused) { if (t < paused) return requestAnimationFrame(step); paused = 0; a.classList.remove('stop'); a.querySelector('img').src = 'abby-side-walk.svg'; t0 = t - Math.abs(x - from) / speed * 1000; }
+    if (paused) { if (t < paused) return requestAnimationFrame(step); paused = 0; a.classList.remove('stop'); a.querySelector('img').src = 'abby-walk.webp'; t0 = t - Math.abs(x - from) / speed * 1000; }
     x = from + Math.sign(to - from) * speed * (t - t0) / 1000;
     if (stopAt != null && !stopped && (to - from) * (x - stopAt) >= 0) {
-      stopped = true; a.classList.add('stop', 'bark'); a.querySelector('img').src = 'abby-side-stand.svg'; sfx.woof(); setTimeout(() => a.classList.remove('bark'), 650);
+      stopped = true; a.classList.add('stop', 'bark'); a.querySelector('img').src = 'abby-stand.webp'; sfx.woof(); setTimeout(() => a.classList.remove('bark'), 650);
       const r = a.getBoundingClientRect(); for (let i = 0; i < 3; i++) setTimeout(() => addP(r.left + r.width * (dir > 0 ? .85 : .15), r.top + 20, 6, .6), i * 200);
       paused = t + 1800; return requestAnimationFrame(step);
     }
